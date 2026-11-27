@@ -35,14 +35,49 @@ export type Vehicle = {
   base: BaseId
   paint: PaintId
   roof: Roof
+  /** Placeholder until Wheelbase prices are connected; Wheelbase shows the real price at checkout. */
   dayRate: number
   line: string
   /** Booked stretches, as [first day, last day] counted from today. Placeholder for Wheelbase availability. */
   booked: [number, number][]
+  /** This vehicle's rental ID in Wheelbase. When set, Reserve opens this exact Jeep's checkout. */
+  wheelbaseId?: string
+  /** The client's own photos (paths under /public). When empty, studio renders of the matching paint and roof are used. */
+  photos?: string[]
 }
 
+/** The family every vehicle belongs to, as the client describes it. */
+export const FAMILY = 'Jeep Wrangler Rubicon'
 export const MODEL = 'Wrangler Rubicon 2-door'
 export const SEATS = 4
+
+/*
+  Specs shown as badges on every card. Drive and seats are true of the
+  2-door Rubicon. TRANSMISSION IS A PLACEHOLDER: confirm with the client.
+*/
+export const SPECS = {
+  drive: '4x4',
+  transmission: 'Automatic',
+  seats: SEATS,
+} as const
+
+const BASE_URL = (import.meta.env.BASE_URL as string | undefined) ?? '/'
+
+/** Pictures for a vehicle: the client's photos when supplied, otherwise renders of its paint and roof. */
+export function photosOf(v: Vehicle): string[] {
+  if (v.photos?.length) return v.photos.map((p) => (p.startsWith('http') || p.startsWith('data:') ? p : `${BASE_URL}${p.replace(/^\//, '')}`))
+  const at = (angle: string) => `${BASE_URL}fleet/${v.paint}-${v.roof}-${angle}.webp`
+  // side and front renders exist for the sky-roof versions only
+  return v.roof === 'sky' ? [at('card'), at('side'), at('front')] : [at('card')]
+}
+
+/** The model years in the fleet, as "2025–2026" (or a single year). */
+export function yearSpan() {
+  const ys = fleet.map((v) => v.year)
+  const lo = Math.min(...ys)
+  const hi = Math.max(...ys)
+  return lo === hi ? `${lo}` : `${lo}–${hi}`
+}
 
 export const fleet: Vehicle[] = [
   // Nantucket

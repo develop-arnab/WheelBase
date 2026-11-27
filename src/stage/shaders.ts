@@ -188,9 +188,11 @@ export const GROUND_VERT = /* glsl */ `#version 300 es
 layout(location=0) in vec2 aXZ;
 uniform mat4 uViewProj;
 uniform float uRadius;
+uniform float uCenterZ;
 out vec2 vXZ;
 void main() {
-  vXZ = aXZ * uRadius;
+  // the ground patch travels with the car, so its shadow stays under it as it drives
+  vXZ = aXZ * uRadius + vec2(0.0, uCenterZ);
   gl_Position = uViewProj * vec4(vXZ.x, 0.0, vXZ.y, 1.0);
 }`
 
@@ -201,6 +203,7 @@ uniform sampler2D tShadow;
 uniform vec4 uRect;      // minX, minZ, sizeX, sizeZ of the baked shadow
 uniform float uRadius;
 uniform float uStrength;
+uniform float uCenterZ;
 out vec4 outColor;
 const vec2 P[12] = vec2[](vec2(-0.326,-0.406), vec2(-0.840,-0.074), vec2(-0.696,0.457), vec2(-0.203,0.621),
   vec2(0.962,-0.195), vec2(0.473,-0.480), vec2(0.519,0.767), vec2(0.185,-0.893), vec2(0.507,0.064),
@@ -215,7 +218,7 @@ void main() {
   }
   soft /= 24.0;
   contact /= 12.0;
-  float fade = smoothstep(uRadius, uRadius * 0.35, length(vXZ));
+  float fade = smoothstep(uRadius, uRadius * 0.35, length(vXZ - vec2(0.0, uCenterZ)));
   float a = (soft * 0.38 + contact * 0.55) * fade * uStrength;
   // a warm, slightly sandy shadow: the Jeep stands on a beach
   outColor = vec4(vec3(0.16, 0.12, 0.07) * a, a);

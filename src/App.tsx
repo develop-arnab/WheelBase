@@ -1,28 +1,28 @@
-import { TripProvider } from './lib/trip'
-import { Builder } from './components/Builder'
-import { Contact } from './components/Contact'
+import { BookingProvider } from './lib/booking'
+import { Fleet } from './components/Fleet'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
-import { About, HowItWorks } from './components/Info'
-import { Fleet } from './components/Fleet'
-import { Finale } from './components/Finale'
-import { Places } from './components/Places'
+import { Hero } from './components/Hero'
+import { Closing, Faq, HowItWorks, TrustStrip } from './components/Info'
+import { ReserveSheet } from './components/Reserve'
 
 export function App() {
   return (
-    <TripProvider>
-      <a className="skip" href="#build">Skip to the trip builder</a>
+    <BookingProvider>
+      <a className="skip" href="#fleet">
+        Skip to the fleet
+      </a>
       <Header />
       <main>
-        <Builder />
+        <Hero />
+        <TrustStrip />
         <Fleet />
-        <Places />
         <HowItWorks />
-        <About />
-        <Contact />
-        <Finale />
+        <Faq />
+        <Closing />
       </main>
       <Footer />
-    </TripProvider>
+      <ReserveSheet />
+    </BookingProvider>
   )
 }

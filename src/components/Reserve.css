@@ -1,0 +1,427 @@
+/* ---------- reserve panel: a drawer on the right, a sheet on phones ---------- */
+.rsv {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+}
+.rsv__scrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--ink) 42%, transparent);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: rsv-fade 0.35s var(--ease-out) backwards;
+}
+.rsv__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(36rem, 100%);
+  background: var(--paper);
+  box-shadow: var(--shadow-2);
+  animation: rsv-in 0.5s var(--ease-out) backwards;
+  transition: width 0.5s var(--ease-out);
+}
+.rsv[data-wide] .rsv__panel {
+  width: min(72rem, 100%);
+}
+@keyframes rsv-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rsv-in {
+  from {
+    translate: 100% 0;
+  }
+}
+
+.rsv__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4rem;
+  padding: 0 1rem 0 1.5rem;
+  border-bottom: 1px solid var(--mist);
+}
+.rsv__kicker {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--ink-3);
+}
+.rsv__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+.rsv__close {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  color: var(--ink);
+  transition: background-color 0.2s;
+}
+.rsv__close:hover {
+  background: var(--fog);
+}
+
+.rsv__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.5rem 1.5rem 2rem;
+}
+
+.rsv__media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--r-panel);
+  background: linear-gradient(180deg, var(--sea-1) 0%, var(--fog) 58%, var(--sand) 58.4%, var(--sand) 100%);
+}
+.rsv__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: rsv-fade 0.4s var(--ease-out) backwards;
+}
+.rsv__where {
+  position: absolute;
+  left: 0.85rem;
+  bottom: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.7rem 0.35rem 0.55rem;
+  border-radius: var(--r-pill);
+  font-size: 0.82rem;
+  font-weight: 650;
+  background: color-mix(in srgb, var(--paper) 85%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.rsv__thumbs {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+.rsv__thumbs button {
+  width: 5.5rem;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--r-small);
+  background: linear-gradient(180deg, var(--sea-1) 0%, var(--fog) 58%, var(--sand) 58.4%);
+  box-shadow: inset 0 0 0 1px var(--line);
+  opacity: 0.7;
+  transition:
+    opacity 0.2s,
+    box-shadow 0.2s;
+}
+.rsv__thumbs button:hover {
+  opacity: 1;
+}
+.rsv__thumbs button[aria-pressed='true'] {
+  opacity: 1;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.rsv__thumbs img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.rsv__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.4rem;
+}
+.rsv__name {
+  color: var(--ink);
+  font-size: clamp(1.7rem, 1.4rem + 1vw, 2.2rem);
+  font-weight: 800;
+  font-stretch: 116%;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  outline: none;
+}
+.rsv__model {
+  margin-top: 0.4rem;
+  color: var(--ink-3);
+}
+.rsv__rate {
+  display: grid;
+  justify-items: end;
+  line-height: 1;
+  white-space: nowrap;
+}
+.rsv__rate strong {
+  font-size: 1.6rem;
+  font-weight: 800;
+  font-stretch: 110%;
+}
+.rsv__rate span {
+  margin-top: 0.3rem;
+  font-size: 0.82rem;
+  color: var(--ink-3);
+}
+.rsv__specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1rem 0 0.5rem;
+}
+.rsv__specs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: var(--r-small);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  background: var(--fog);
+}
+
+.rsv__field {
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 1.25rem;
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--mist);
+}
+.rsv__label {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.rsv__range {
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.rsv__value {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.rsv__select {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.rsv__select select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 2.5rem 0 1rem;
+  border: 0;
+  border-radius: var(--r-small);
+  background: var(--fog);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-weight: 600;
+  cursor: pointer;
+}
+.rsv__select svg {
+  position: absolute;
+  right: 0.9rem;
+  pointer-events: none;
+  color: var(--ink-3);
+}
+/* the calendar inline: one month, full width */
+.rsv__cal .dates__months > :nth-child(2) {
+  display: none;
+}
+.rsv__cal .dates__months > :first-child {
+  flex: 1;
+}
+.rsv__cal .dates__grid {
+  grid-template-columns: repeat(7, 1fr);
+}
+.rsv__field[data-error] .rsv__cal {
+  border-radius: var(--r-small);
+  outline: 1.5px solid var(--red);
+  outline-offset: 6px;
+}
+.rsv__error {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--red-deep);
+}
+
+/* the price and the button stay in reach of a thumb */
+.rsv__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.5rem calc(1rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--mist);
+  background: var(--paper);
+}
+.rsv__sum {
+  display: grid;
+  line-height: 1.25;
+}
+.rsv__sum strong {
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-stretch: 110%;
+}
+.rsv__sum span {
+  font-size: 0.82rem;
+  color: var(--ink-3);
+}
+.rsv__go {
+  flex: none;
+}
+
+.rsv__spin {
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  animation: rsv-spin 0.8s linear infinite;
+}
+.rsv__spin--big {
+  width: 2.25rem;
+  height: 2.25rem;
+  border-width: 3px;
+  color: var(--ink);
+}
+@keyframes rsv-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.rsv__checkout {
+  padding: 0;
+}
+.rsv__checkout > wheelbase-store,
+.rsv__checkout > listing-details {
+  display: block;
+  font-size: 16px;
+}
+.rsv__state {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.75rem;
+  min-height: 60vh;
+  padding: 2rem;
+  text-align: center;
+  color: var(--ink-2);
+}
+.rsv__state--done {
+  color: var(--ink-2);
+  justify-items: start;
+  align-content: start;
+  min-height: 0;
+  padding: 0.5rem 0 0;
+  text-align: left;
+}
+.rsv__tick {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-bottom: 0.5rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  animation: rsv-pop 0.6s var(--ease-spring) backwards;
+}
+@keyframes rsv-pop {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+}
+.rsv__summary {
+  display: grid;
+  width: 100%;
+  margin: 0.75rem 0;
+  border-radius: var(--r-panel);
+  background: var(--fog);
+}
+.rsv__summary div {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: 1rem;
+  padding: 0.9rem 1.1rem;
+  border-top: 1px solid var(--mist);
+}
+.rsv__summary div:first-child {
+  border-top: 0;
+}
+.rsv__summary dt {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+.rsv__summary dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .rsv__panel,
+  .rsv[data-wide] .rsv__panel {
+    top: auto;
+    left: 0;
+    width: 100%;
+    height: calc(100dvh - 0.75rem);
+    border-radius: var(--r-panel) var(--r-panel) 0 0;
+    animation-name: rsv-up;
+  }
+  @keyframes rsv-up {
+    from {
+      translate: 0 100%;
+    }
+  }
+  .rsv__top {
+    padding-left: 1.25rem;
+  }
+  .rsv__scroll {
+    padding: 1rem 1.1rem 1.5rem;
+  }
+  .rsv__bar {
+    padding-inline: 1.1rem;
+  }
+  .rsv__go {
+    padding-inline: 1.2rem;
+  }
+}
+@media (max-width: 400px) {
+  .rsv__bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rsv__panel,
+  .rsv__scrim,
+  .rsv__tick {
+    animation: none;
+  }
+}

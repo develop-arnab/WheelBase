@@ -75,7 +75,7 @@ export class JeepRenderer {
   private zoom = 1
   private ty = VIEWS.hero.ty
   private vel = 0
-  private camTween: { from: typeof VIEWS.hero; to: typeof VIEWS.hero; t: number; dur: number } | null = null
+  private camTween: { from: typeof VIEWS.hero; to: typeof VIEWS.hero; t: number; dur: number; ease?: (t: number) => number; done?: () => void } | null = null
   private autoRotate = false
   /** horizontal lens shift in clip space: positive puts the Jeep right of centre */
   private shift = 0
@@ -115,6 +115,8 @@ export class JeepRenderer {
   private live = new Map<string, LiveAccessory>()
   private accCache = new Map<string, Draw[]>()
   private carZ = 0
+  /** set by frameStage: a camera distance in metres that ignores the canvas shape */
+  private fixedDist: number | null = null
   private wheelSpin = 0
   private drive: { from: number; to: number; t: number; dur: number; ease: (t: number) => number; done: () => void } | null = null
 
@@ -128,7 +130,11 @@ export class JeepRenderer {
   ready = false
   onInteract?: () => void
 
-  constructor(private canvas: HTMLCanvasElement) {
+  /** input: the element that takes drags; defaults to the canvas, but can be a smaller frame around the car */
+  constructor(
+    private canvas: HTMLCanvasElement,
+    private input: HTMLElement = canvas,
+  ) {
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' })
     if (!gl) throw new Error('WebGL2 is not available')
     this.gl = gl
@@ -170,7 +176,7 @@ export class JeepRenderer {
     })
     this.io.observe(canvas)
     document.addEventListener('visibilitychange', this.onVisibility)
-    canvas.addEventListener('pointerdown', this.onDown)
+    input.addEventListener('pointerdown', this.onDown)
     canvas.addEventListener('webglcontextlost', this.onLost)
   }
 
@@ -341,6 +347,7 @@ export class JeepRenderer {
     if (e.button !== 0 || this.dragId !== null) return
     this.dragId = e.pointerId
     this.dragging = true
+    this.camTween?.done?.()
     this.camTween = null
     this.autoRotate = false
     this.lastX = e.clientX
@@ -348,14 +355,14 @@ export class JeepRenderer {
     this.lastMoveT = performance.now()
     this.vel = 0
     try {
-      this.canvas.setPointerCapture(e.pointerId)
+      this.input.setPointerCapture(e.pointerId)
     } catch {
       /* a pointer the browser no longer tracks: drag without capture */
     }
-    this.canvas.addEventListener('pointermove', this.onMove)
-    this.canvas.addEventListener('pointerup', this.onUp)
-    this.canvas.addEventListener('pointercancel', this.onUp)
-    this.canvas.addEventListener('lostpointercapture', this.onUp)
+    this.input.addEventListener('pointermove', this.onMove)
+    this.input.addEventListener('pointerup', this.onUp)
+    this.input.addEventListener('pointercancel', this.onUp)
+    this.input.addEventListener('lostpointercapture', this.onUp)
     this.onInteract?.()
   }
   private onMove = (e: PointerEvent) => {
@@ -381,14 +388,14 @@ export class JeepRenderer {
     this.dragging = false
     if (performance.now() - this.lastMoveT > 80) this.vel = 0
     try {
-      this.canvas.releasePointerCapture?.(e.pointerId)
+      this.input.releasePointerCapture?.(e.pointerId)
     } catch {
       /* already released */
     }
-    this.canvas.removeEventListener('pointermove', this.onMove)
-    this.canvas.removeEventListener('pointerup', this.onUp)
-    this.canvas.removeEventListener('pointercancel', this.onUp)
-    this.canvas.removeEventListener('lostpointercapture', this.onUp)
+    this.input.removeEventListener('pointermove', this.onMove)
+    this.input.removeEventListener('pointerup', this.onUp)
+    this.input.removeEventListener('pointercancel', this.onUp)
+    this.input.removeEventListener('lostpointercapture', this.onUp)
     this.invalidate()
   }
   private onVisibility = () => {
@@ -427,14 +434,17 @@ export class JeepRenderer {
     if (this.camTween) {
       const tw = this.camTween
       tw.t = Math.min(1, tw.t + dt / tw.dur)
-      const k = easeInOut(tw.t)
+      const k = (tw.ease ?? easeInOut)(tw.t)
       let dy = tw.to.yaw - tw.from.yaw
       dy = Math.atan2(Math.sin(dy), Math.cos(dy))
       this.yaw = tw.from.yaw + dy * k
       this.pitch = lerp(tw.from.pitch, tw.to.pitch, k)
       this.zoom = lerp(tw.from.zoom, tw.to.zoom, k)
       this.ty = lerp(tw.from.ty, tw.to.ty, k)
-      if (tw.t >= 1) this.camTween = null
+      if (tw.t >= 1) {
+        this.camTween = null
+        tw.done?.()
+      }
       busy = true
     } else if (!this.dragging && Math.abs(this.vel) > 0.00002) {
       this.yaw += this.vel * dt * 1000
@@ -505,7 +515,7 @@ export class JeepRenderer {
     // frame the car's bounding sphere, whichever way the canvas is shaped
     const radius = 2.55
     const fit = radius / (Math.tan(fov / 2) * Math.min(1, aspect))
-    const dist = fit * 1.02 * this.zoom * this.zoomBias
+    const dist = this.fixedDist ?? fit * 1.02 * this.zoom * this.zoomBias
     const target: Vec3 = [0, this.ty + this.lift, -0.15]
     const eye: Vec3 = [
       target[0] + dist * Math.sin(this.yaw) * Math.cos(this.pitch),
@@ -563,7 +573,8 @@ export class JeepRenderer {
     gl.uniformMatrix4fv(this.loc(this.groundProg, 'uViewProj'), false, viewProj)
     gl.uniform1f(this.loc(this.groundProg, 'uRadius'), GROUND_R)
     gl.uniform4f(this.loc(this.groundProg, 'uRect'), SHADOW_RECT[0], SHADOW_RECT[1] + this.carZ, SHADOW_RECT[2], SHADOW_RECT[3])
-    gl.uniform1f(this.loc(this.groundProg, 'uStrength'), 1 - clamp((Math.abs(this.carZ) - 2.5) / 3))
+    gl.uniform1f(this.loc(this.groundProg, 'uCenterZ'), this.carZ)
+    gl.uniform1f(this.loc(this.groundProg, 'uStrength'), 1)
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, this.shadowTex)
     gl.uniform1i(this.loc(this.groundProg, 'tShadow'), 0)
@@ -788,6 +799,23 @@ export class JeepRenderer {
     this.invalidate()
   }
 
+  /**
+    Moves the camera to a pose over dur seconds; resolves when it arrives,
+    or straight away if the visitor grabs the car (or prefers less motion).
+  */
+  orbitTo(to: { yaw: number; pitch: number; zoom: number; ty: number }, dur = 1.4, ease: (t: number) => number = easeInOut) {
+    return new Promise<void>((done) => {
+      if (this.reduced || this.dragging) {
+        done()
+        return
+      }
+      this.vel = 0
+      this.camTween?.done?.()
+      this.camTween = { from: { yaw: this.yaw, pitch: this.pitch, zoom: this.zoom, ty: this.ty }, to, t: 0, dur, ease, done }
+      this.invalidate()
+    })
+  }
+
   setAutoRotate(on: boolean) {
     this.autoRotate = on
     this.invalidate()
@@ -817,6 +845,40 @@ export class JeepRenderer {
     })
   }
 
+  /**
+    Drives along the car's own heading from one spot to another (metres from
+    the mark), wheels turning with the distance covered. Resolves on arrival.
+  */
+  driveBetween(from: number, to: number, dur: number, ease: (t: number) => number) {
+    this.carZ = from
+    if (this.reduced) {
+      this.carZ = to
+      this.invalidate()
+      return Promise.resolve()
+    }
+    return this.driveTo(to, dur, ease)
+  }
+
+  /** Puts the car on a spot without driving there. */
+  placeCar(z: number) {
+    this.drive?.done()
+    this.drive = null
+    this.carZ = z
+    this.invalidate()
+  }
+
+  /** Frames the car: camera angle, distance in metres, how high it looks, and a sideways offset in screen units. */
+  frameStage(o: { yaw: number; pitch: number; dist: number; ty: number; shift: number }) {
+    this.camTween = null
+    this.yaw = o.yaw
+    this.pitch = o.pitch
+    this.ty = o.ty
+    this.shift = o.shift
+    this.shiftTween = null
+    this.fixedDist = o.dist
+    this.invalidate()
+  }
+
   park() {
     this.drive = null
     this.carZ = 0
@@ -829,7 +891,7 @@ export class JeepRenderer {
     this.ro.disconnect()
     this.io.disconnect()
     document.removeEventListener('visibilitychange', this.onVisibility)
-    this.canvas.removeEventListener('pointerdown', this.onDown)
+    this.input.removeEventListener('pointerdown', this.onDown)
     this.canvas.removeEventListener('webglcontextlost', this.onLost)
     this.gl.getExtension('WEBGL_lose_context')?.loseContext()
   }

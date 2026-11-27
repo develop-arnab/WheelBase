@@ -26,7 +26,8 @@ function load() {
   return loading
 }
 
-export function useWheelbase(enabled: boolean) {
+/** attempt: bump it to try loading again after an error */
+export function useWheelbase(enabled: boolean, attempt = 0) {
   const [state, setState] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
   useEffect(() => {
     if (!enabled) return
@@ -39,14 +40,6 @@ export function useWheelbase(enabled: boolean) {
     return () => {
       live = false
     }
-  }, [enabled])
+  }, [enabled, attempt])
   return state
-}
-
-/** Query string the Wheelbase store reads on load to pre-select dates. */
-export function wheelbaseQuery(from: string | null, to: string | null) {
-  const q = new URLSearchParams()
-  if (from) q.set('wb_from', from)
-  if (to) q.set('wb_to', to)
-  return q.toString()
 }

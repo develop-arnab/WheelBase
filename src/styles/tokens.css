@@ -1,5 +1,5 @@
 /*
-  Design tokens — Premium Jeep Rentals
+  Design tokens — Compass Pointe Rentals
   Palette is taken from the Cape & Islands themselves: fog, Atlantic navy,
   hydrangea, Nantucket red, dune sand, beach grass. Light theme only.
 */
@@ -62,5 +62,5 @@
   --ease-drive: cubic-bezier(0.3, 0.7, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
 
-  --header-h: 4rem;
+  --header-h: 5rem;
 }
