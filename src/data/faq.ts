@@ -1,5 +1,5 @@
 import { bases } from './places'
-import { FAMILY, fleet, yearSpan } from './fleet'
+import { FAMILY, yearSpan } from './fleet'
 import { site } from '../config/site'
 
 /*
@@ -16,7 +16,7 @@ export const faqs = (): Faq[] => [
   },
   {
     q: 'Which Jeeps do you rent?',
-    a: `${fleet.length} ${yearSpan()} ${FAMILY}s with premium leather and low miles. Choose a sky roof that slides back at the press of a button, or a colour-matched hardtop.`,
+    a: `${yearSpan()} ${FAMILY}s with premium leather, low miles and a power sky roof that slides back at the press of a button.`,
   },
   {
     q: 'How does booking work?',

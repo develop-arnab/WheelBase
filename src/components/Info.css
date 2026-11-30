@@ -1,52 +1,3 @@
-/* ---------- trust strip ---------- */
-.trust {
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
-}
-.trust__list {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-.trust__list li {
-  display: grid;
-  gap: 0.2rem;
-  padding: clamp(1.4rem, 3vw, 2.1rem) clamp(1rem, 2.5vw, 2rem);
-  border-left: 1px solid var(--line);
-}
-.trust__list li:first-child {
-  border-left: 0;
-  padding-left: 0;
-}
-.trust__list strong {
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-  font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.6rem);
-  font-weight: 800;
-  font-stretch: 116%;
-  letter-spacing: -0.03em;
-  line-height: 1;
-  color: var(--ink);
-}
-.trust__list span {
-  font-size: 0.92rem;
-  color: var(--ink-3);
-}
-@media (max-width: 900px) {
-  .trust__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .trust__list li {
-    padding: 1.2rem 0 1.2rem 1.1rem;
-  }
-  .trust__list li:nth-child(odd) {
-    border-left: 0;
-    padding-left: 0;
-  }
-  .trust__list li:nth-child(n + 3) {
-    border-top: 1px solid var(--line);
-  }
-}
-
 /* ---------- how it works: three steps on a rail ---------- */
 .how__head {
   display: grid;
@@ -397,14 +348,6 @@
   font-weight: 650;
   text-decoration: none;
   color: var(--paper);
-}
-.btn--line {
-  color: var(--paper);
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--paper) 45%, transparent);
-}
-.btn--line:hover {
-  background: var(--paper);
-  color: var(--ink);
 }
 @media (max-width: 860px) {
   .closing__inner {

@@ -1,10 +1,8 @@
 /*
-  The lower page: one section system.
-
-  Surfaces follow the coast as the page goes down: paper (the showroom),
-  sea (the chart), sand (the drive), paper again, then the beach at the end.
-  Headings use the same display face as the first screen, so the page reads
-  as one piece.
+  The lower page: one section system. Sections alternate salt and fog;
+  dune and sea glass appear only where the page talks about the coast.
+  Sections no longer fade in one by one as they scroll in: the hero owns
+  the page's one orchestrated moment.
 */
 
 .sect {
@@ -39,7 +37,7 @@
 .shead__title {
   font-size: clamp(2.35rem, 1.3rem + 3.4vw, 4.4rem);
   font-weight: 800;
-  font-stretch: 116%;
+  font-stretch: var(--wdth-heading);
   letter-spacing: -0.028em;
   line-height: 0.98;
   text-wrap: balance;
@@ -67,25 +65,4 @@
   width: 100%;
   display: block;
   pointer-events: none;
-}
-
-/* reveal: once, as a section arrives */
-[data-reveal] {
-  opacity: 0;
-  translate: 0 28px;
-  transition:
-    opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s),
-    translate 1.1s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0s);
-}
-[data-shown] [data-reveal],
-[data-reveal][data-shown] {
-  opacity: 1;
-  translate: none;
-}
-@media print, (prefers-reduced-motion: reduce) {
-  [data-reveal] {
-    opacity: 1;
-    translate: none;
-    transition: none;
-  }
 }

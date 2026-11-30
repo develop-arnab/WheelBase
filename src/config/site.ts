@@ -37,13 +37,14 @@ export const wheelbase = {
   scriptUrl: 'https://d2toxav8qvoos4.cloudfront.net/latest/wheelbase-widget.js',
   locale: 'en-us',
   storeType: 'auto',
+  /* the site's palette (src/styles/tokens.css), so checkout looks like the same site */
   theme: {
-    primaryColor: '#c2413b',
-    secondaryColor: '#3a4f66',
-    textColor: '#0b2540',
-    textSecondaryColor: '#6b7d8f',
+    primaryColor: '#b8322a',
+    secondaryColor: '#0e194f',
+    textColor: '#0e194f',
+    textSecondaryColor: '#5b6b82',
     surfaceColor: '#ffffff',
     cardColor: '#ffffff',
-    borderColor: '#d6dfe7',
+    borderColor: '#dde1e8',
   },
 } as const

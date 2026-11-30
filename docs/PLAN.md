@@ -1,203 +1,110 @@
-# Premium Jeep Rentals: website plan
+# Compass Pointe Rentals: website plan
 
-A React site for Premium Jeep Rentals (dwptllc.com) that books through Wheelbase.
-This is revision 2 of Phase 1. Revision 1 had many separate effects; revision 2 is one
-experience: **build your trip**.
+## The brief
 
-## The idea
+From the client: "Really this should just be a landing page with pictures of our vehicles,
+quick marketing language about the vehicles and then a reserve button. Once they click the
+reserve button it will take them to the backend services we have (Wheelbase)." The reference
+was exoticsbylegacy.com/fleet, "but white". Mobile matters most: the client reviews on a phone.
 
-Every visitor arrives with the same three questions: which Jeep, what do I bring, where do I go.
-The site answers them in that order, in one frame, and shows the consequence of each choice
-on the Jeep itself. When the trip is built, it is one button from checkout.
+Our aim on top of that: a page that looks expensive and calm, with one memorable moment, and
+gets people to Reserve in as few taps as possible.
 
-```
-┌──────────────────────────────────────────────┬──────────────────────────┐
-│                                              │ 1 Jeep 2 Kit 3 Route 4 Pass  ← stepper, always visible
-│                STAGE                         ├──────────────────────────┤
-│   3D Jeep in a studio (steps 0, 1, 2, 4)     │   PANEL                  │
-│   or the route map (step 3)                  │   the controls for       │
-│                                              │   this step              │
-│   shows what the panel just changed          ├──────────────────────────┤
-│                                              │ Madaket, 4 days  $1,580  │ ← total + next, always visible
-└──────────────────────────────────────────────┴──────────────────────────┘
-```
+## Design direction
 
-On phones the stage sits on top, the panel below, and the stepper and total bar stick to the
-screen edges.
+**What it's about:** brand-new Rubicons for a summer on the Cape and the islands. Compass Pointe
+navy, Nantucket red, sand, sea glass and ferry docks drive the look, not a generic
+"exotic rentals" style.
 
-## Interaction spec
+**Palette** (`src/styles/tokens.css`)
 
-### Rules that apply everywhere
-
-- **One state.** Place, dates, Jeep, kit and stops live in one store (`src/lib/trip.tsx`). Every
-  part of the page reads from it, so nothing can disagree. Price, availability and the route are
-  derived from it, never stored.
-- **Nothing moves unless the visitor did something**, with one exception: the Jeep turns slowly on
-  the first screen until it is touched. Every other animation answers an action and shows what
-  changed (paint sweeps, roof slides, kit drops on, the Jeep drives the new leg).
-- **Customisation never offers a Jeep that doesn't exist.** Paint and roof narrow down real
-  vehicles at the chosen place. Only kit and route are free choices.
-- **Availability is visible where the choice is made**: booked days are shaded in the calendar,
-  booked paints are struck through, and a booked Jeep offers the free ones instead.
-- **Every step is optional except choosing a Jeep.** The stepper lets people jump anywhere;
-  "Reserve" only needs dates and a free Jeep, and says what is missing if not.
-- `prefers-reduced-motion`: no driving, sweeping or spinning. States change instantly.
-
-### Step 0: Arrival (first screen)
-
-- One full-width scene: sky, a strip of sea and sand, with the 3D Jeep parked on the right.
-  The horizon is where the 3D camera says it is (`--horizon`), so the scene and the model always
-  agree. The headline sits in the sky; the trip bar (pick-up place, dates, "Build your trip")
-  lies on the sand.
-- Opening any field of the trip bar turns the space above it into a planner card (the headline
-  steps aside): 1 Where shows the chart of the four pick-up places as pins plus the same four
-  as a list (Jeeps there, lowest day rate); picking one moves straight on to 2 When, the
-  calendar. Picking the return day closes the card and nudges "Build your trip". On phones the
-  card opens under the bar.
-- The Jeep on the beach is the one waiting at the chosen place: change the place and it repaints;
-  its name, where it waits and whether it is free on the chosen dates sit beside it.
-- The Jeep turns slowly; dragging takes over and stops the turn for good.
-- "Build your trip" does not leave the page: the side panel slides in, the headline slides out,
-  the camera re-frames the same Jeep and the stepper drops in at the top of the stage.
-- The header turns sky-coloured on this screen and gets its own "Build your trip" button once
-  the builder scrolls out of view.
-
-### Builder layout (steps 1 to 4)
-
-- Stage on the left: floating stepper at the top, the Jeep's name and spec bottom left,
-  camera views (Front, Side, Rear, Above) bottom right.
-- Panel on the right: one title per step, then quiet sections with a label and a hairline.
-  Running total and the next action are pinned at the bottom.
-- Phones: the stage stays pinned under the header with the stepper below it, so paint and kit
-  changes stay visible while the panel scrolls.
-
-### Step 1: Your Jeep
-
-- Pick-up place and dates stay editable at the top. The calendar shades the days the current
-  Jeep is already out.
-- Paint swatches show only paints at this place; a paint whose Jeeps are all booked on the
-  chosen dates is struck through.
-- Roof: power sky roof or hardtop. If the current paint doesn't come with that roof here,
-  the option says which paints do, and choosing it switches paint.
-- The resulting Jeep card: name, model, a line about it, day rate, and availability:
-  "Add your dates", "Free for Nov 25 – Nov 29", or "Out on some of those days" with the
-  free alternatives as one-tap chips.
-- A compact list of every Jeep at this place, with its status, for people who'd rather pick from a list.
-- Stage: new paint washes from nose to tail; a hardtop is colour-matched, a sky roof is black.
-
-### Step 2: Kit it out
-
-- A roof toggle: opens the panel over the front seats so people can see it.
-- Extras as toggles with day prices. Surfboards and the kayak share the rack: choosing one swaps
-  the other, and the card says so before you tap. The rack comes free with roof items.
-- Stage: camera moves to a high rear three-quarter view; each item drops on, removed items lift off.
-
-### Step 3: Route
-
-- Stage: the Jeep drives off the edge of the studio and the chart fades in, framed on the
-  pick-up island.
-- Tap a pin or a chip to add a stop; tap again to remove. The planner routes over a real road and
-  ferry network (Dijkstra by time), loops back to the pick-up, and the little Jeep drives the new
-  leg while the line draws behind it. It turns into a ferry on crossings.
-- Panel: the itinerary with miles and time per leg, tags for car ferries and sand permits, totals
-  (miles, time behind the wheel, days needed), a warning if the plan doesn't fit the rental, and
-  "Reorder to save N min" when a shorter order exists (brute force, up to 7 stops).
-- Changing pick-up place clears stops on other islands and says so.
-- "See the whole map" zooms out to everything; "Back to…" returns.
-
-### Step 4: Trip pass
-
-- Stage: the Jeep drives back in from behind, wearing everything chosen.
-- Panel: a ticket with dates, place, Jeep, kit, route as passport stamps, and the price breakdown.
-- Actions: Reserve (primary), copy a share link (`?trip=…` restores the whole trip), send the trip
-  to the team (pre-fills the contact form).
-- Reserve, Phase 1: a sheet that says online checkout is being connected and offers to send the
-  trip. Phase 2: the same button opens the live Wheelbase store with the dates passed through.
-
-### Below the builder
-
-The lower page follows the coast down: paper (showroom), sea (chart), sand (the drive), paper,
-sea, then the beach. Every section uses the same heading system (src/styles/sections.css) and
-reveals once as it scrolls in (src/lib/reveal.ts; nothing moves with reduced motion).
-
-1. **Fleet** (Fleet.tsx). All six paints as still renders of the same 3D model
-   (src/lib/stills.ts draws them once, on idle time, in a hidden renderer). Sky roof/hardtop
-   switch, where each colour is waiting, lowest day rate, Rubicon essentials. "Build this one"
-   opens the builder on that Jeep.
-2. **Places** (Places.tsx). A chart table: the four harbours listed, a large chart of the chosen
-   one with the spots marked, their notes, and "Start in ...". Tabs to swipe on phones.
-3. **How it works** (Info.tsx). Three stops on one road; a small Jeep drives it once.
-4. **About** (Info.tsx). Editorial copy, a logbook card of standards, a pull quote.
-5. **Contact** (Contact.tsx). A postcard: stamp with the red Jeep, quick choices for place and
-   group size. Not sending yet (next phase).
-6. **Closing band** (Finale.tsx). The beach again, the Jeep side-on, "Ready for your Cape and
-   Islands adventure?" and Build your trip.
-7. **Footer**. Explore, start a trip in each place, booking notes.
-
-#### Content the client still needs to supply (nothing here was invented)
-
-- Real reviews or testimonials (for a reviews section).
-- FAQ answers and policies: minimum age, deposit, insurance, cancellation, ferry rules.
-- Phone, email and office address for the contact section and footer.
-- Real fleet list, prices and Wheelbase rental IDs (replacing the 14 placeholder Jeeps).
-- Photos, if they want real photography alongside the 3D renders.
-
-## How it's built
-
-| Area | Where | Notes |
+| Name | Hex | Use |
 |---|---|---|
-| 3D Jeep | `src/stage/` | Dependency-free WebGL2: GLB loader, physically based shader with clear-coat paint, analytic studio lighting, baked floor shadow, orbit with inertia. Draws only when something changes. Falls back to the 2D illustration if WebGL2 or the model is unavailable. |
-| Model | `public/models/jeep.glb` (2 MB) | Converted from the client's `3dModel/jeep-rubicon` by `tools/dae2glb.py`: centred, metric, parts named for animation (wheels, body, roof panel), textures packed and resized to 1024 px. |
-| Accessories | `src/stage/accessories.ts` | Simple modelled shapes positioned on the Jeep. Replace with modelled assets later if wanted. |
-| Route map | `src/components/RouteMap.tsx` | SVG chart; pins, labels and the marker are HTML laid over it so text stays crisp while the view glides. |
-| Routing | `src/data/roads.ts`, `src/lib/route.ts` | Real coordinates, coarse waypoints with a winding factor; typical ferry times. |
-| State | `src/lib/trip.tsx` | Reducer, derived values, share-link encoding. |
+| Salt | `#FFFFFF` | Page |
+| Fog | `#F4F6F8` | Alternate bands, quiet fills |
+| Compass navy | `#0E194F` | Headlines and text (from the logo) |
+| Harbor slate | `#5B6B82` | Secondary text |
+| Dune | `#E8DFCB` | The locations band only |
+| Sea glass | `#CFE3E6` | Water on the pick-up map |
+| Nantucket red | `#B8322A` | Reserve buttons only |
 
-**Why not three.js:** the session building this couldn't install packages, and the job is narrow
-(one model, one studio). The renderer sits behind one class (`JeepRenderer`) with a seven-method
-API; moving to three.js later means reimplementing that class only.
+**Type:** one family, Archivo. Full width (125%) and weight 800 for display, normal width for
+reading at 17px.
 
-**Other 3D models in the folder:** `DAE/Suv_4x4.dae` is a generic SUV and `Military-Jeep.fbx`
-(229 MB) is far too heavy and the wrong vehicle; neither is used.
+**The one big moment:** the hero. "Cape & Islands" as large as the screen allows, with a Rubicon
+parked in front of the lower line. On load the words rise line by line, the Jeep drives in from
+the right, settles with a small suspension dip and its shadow grows, in under 1.5 seconds and
+only once. On scroll the words move faster than the Jeep. Everything else stays calm.
 
-## Placeholders to replace
+**Rules we hold to**
+- Red means Reserve. Nothing else is red.
+- No fade-up on every section, no count-up numbers, no decorative labels above headings.
+- Motion answers an action (opening a vehicle, swapping a colour), except the hero arrival.
+- Every effect has a still version for people who ask for reduced motion.
+- Nothing on the page is invented: no prices, reviews or policies until the client gives them.
 
-- **Fleet** (`src/data/fleet.ts`): 14 invented Jeeps with names, paints, roofs, rates and bookings,
-  spread so each place has real choices. Real data comes from Wheelbase in Phase 2.
-- **Extras** (`src/data/extras.ts`): the client confirmed they rent extras; the list and prices are mine.
-- **Spot notes, permit wording, handover steps**: drafts for the client to confirm.
-- **The 3D model is the 2-door Wrangler.** If the fleet is 4-door, we need a 4-door model.
-- The contact form validates but doesn't send.
+## Page structure (mobile first)
+
+1. **Header:** logo, three links, red Reserve. Clear over the hero, white once you scroll.
+2. **Hero:** the moment above.
+3. **The fleet:** photo cards (model, pick-up point, Reserve). Tapping a card opens a full-screen
+   sheet: the photo morphs from the card into the sheet, a swipeable gallery, Reserve.
+   If the fleet turns out to be one model in a few colours, this becomes a showroom instead:
+   one big Jeep with colour swatches, the photo swapping with a wipe in the paint colour.
+4. **Inside the Rubicon:** leather, power sky roof, low miles, as a photo gallery.
+5. **Where to pick up:** a simple coastline drawing of the four places; the ferry route draws in
+   once, pins open on tap.
+6. **How booking works:** three steps (a real sequence, so numbered).
+7. **FAQ**, closing band, footer.
 
 ## Phases
 
-**1. UI (this revision).** Done, pending client review.
+**1. Clean foundation. Done.**
+- Removed the WebGL renderer, the 2 MB model, the beach scene, `lottie-web`, the old preview
+  build and the Firebase config (we deploy on Amplify).
+- Removed every invented name, day rate, tagline and booking from the fleet and the reserve
+  panel. The reserve panel now says the price comes at checkout.
+- New colour, type, spacing, radius and motion tokens; a 12/4-column grid.
+- Image pipeline: `tools/images.py` writes AVIF and WebP at several widths with a blurred
+  preview; `<Picture>` serves the right one. Phones now get a ~19 KB hero image instead of 84 KB.
+- Static version of the new hero.
+- Removed the per-section fade-ins and the count-up stats strip.
+- Fixed the Wheelbase hosted-store link (it lacked `store_type=auto`, so it would have shown RVs,
+  and passed parameters Wheelbase doesn't read).
 
-**1.5. Client review and real inputs (about 1 week).** Fleet list (paints, roofs, where each lives,
-rates), extras and prices, 2-door or 4-door, handover process, sand-permit policy, contact details,
-and whether Turo stays as a booking route.
+**2. Header and hero (1–2 days).** The arrival sequence, the scroll depth, a reduced-motion
+version. Tuned on phone sizes first.
 
-**2. Wheelbase (about 2 weeks).**
-1. Dealer ID and a test listing; set `VITE_WHEELBASE_DEALER_ID` and check Reserve opens the live store.
-2. Map each fleet entry to its Wheelbase listing ID; open `<listing-details rental-id>` for the
-   chosen Jeep instead of the whole store.
-3. **Open question for Wheelbase:** is listing and availability data available through an API? If
-   yes, `fleet.ts` and availability are fed live and the builder stays as designed. If not, the
-   builder becomes a planner that hands off to the widget, which then owns availability.
-4. Map extras to Wheelbase add-ons so kit chosen in the builder carries into checkout.
-5. End-to-end tests on phone and desktop: build, reserve, pay, confirmation, cancellation.
+**3. Fleet and vehicle sheet (about 2 days).** Card redesign, the card-to-sheet morph (View
+Transitions API with a plain fallback), the gallery, swipe on phones. Showroom variant if the
+fleet is one model.
 
-**3. Content, SEO, plumbing (1–2 weeks).** Form delivery, self-hosted fonts, a page per pick-up
-place, structured data, analytics through the widget, accessibility audit, performance budget
-(the 2 MB model loads after first paint; consider Draco compression).
+**4. Supporting sections (1–2 days).** Inside the Rubicon, the pick-up map, How it works, FAQ,
+closing band and footer.
 
-**4. Launch (a few days).** Firebase Hosting staging, sign-off, domain cutover, redirects from
-the old Squarespace URLs.
+**5. Reserve handoff (about 1 day).** A full-screen Wheelbase sheet in the brand colours:
+`<listing-details>` per vehicle once rental IDs exist, else `<wheelbase-store store-type="auto">`.
+Let Wheelbase own dates (its store reads `wb_from`/`wb_to`; `<listing-details>` takes no dates).
+Until the dealer ID arrives, a clean "Request this Jeep" fallback.
 
-## Questions for the client
+**6. Polish and client preview (about 1 day).** Performance (hero image under ~200 KB, fast first
+paint on a 4G phone), keyboard focus, contrast, iOS Safari, then an Amplify preview link.
 
-- Is "Premium Jeep Rentals" the long-term name, given it uses another company's trademark?
-- 2-door or 4-door Wranglers, or both?
-- Which extras do you rent, at what prices?
-- Can renters take the Jeep on a car ferry, and onto sand? Who arranges permits?
-- How does handover work in each place?
+## Needed from the client
+
+- Vehicle photos: front three-quarter, side profile, interior, roof open, and at least one at
+  the beach or a dock.
+- The fleet list: how many Jeeps, which colours, 2-door or 4-door, which pick-up point each.
+- Phone, email, and the FAQ policies (minimum age, deposit, insurance, cancellation, ferries,
+  beach driving).
+- Wheelbase dealer ID and each vehicle's rental ID.
+- Whether "Premium Jeep Rentals" (the current site's name) is retired in favour of
+  Compass Pointe Rentals.
+
+## Wheelbase notes
+
+- Widget docs: https://docs.wheelbasepro.com/docs
+- There is no data API in the widget docs: listings, prices and availability live inside the
+  widget. Either keep our own cards and maintain `fleet.ts` with each `wheelbaseId`, or render the
+  fleet with `<wheelbase-rentals-list>` (always in sync, less control over the design).
+- The hosted store (`widget.wheelbasepro.com/?dealer_id=…`) can't open one particular vehicle.

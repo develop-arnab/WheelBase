@@ -93,10 +93,28 @@ export function reservationQuery(r: Reservation) {
   return q
 }
 
-/** Wheelbase's hosted store, for handoff 'redirect'. */
+/*
+  Wheelbase's hosted store, for handoff 'redirect'. It takes only the
+  documented parameters: dealer, store type (it defaults to RVs, so "auto"
+  is required for cars), theme and the wb_from / wb_to dates. It can't open
+  one particular vehicle; the embedded <listing-details> can.
+*/
 export function hostedCheckoutUrl(r: Reservation) {
-  const q = reservationQuery(r)
-  q.set('dealer_id', wheelbase.dealerId)
+  const t = wheelbase.theme
+  const q = new URLSearchParams({
+    dealer_id: wheelbase.dealerId,
+    store_type: wheelbase.storeType,
+    locale: wheelbase.locale,
+    primary_color: t.primaryColor,
+    secondary_color: t.secondaryColor,
+    text_color: t.textColor,
+    text_secondary_color: t.textSecondaryColor,
+    surface_color: t.surfaceColor,
+    card_color: t.cardColor,
+    border_color: t.borderColor,
+    wb_from: r.pickup_date,
+    wb_to: r.return_date,
+  })
   return `${wheelbase.hostedUrl}?${q}`
 }
 

@@ -1,13 +1,14 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { site, wheelbase } from '../config/site'
-import { fleet, MODEL, photosOf } from '../data/fleet'
+import { fleet, photosOf, roofs, titleOf } from '../data/fleet'
 import { baseById, bases } from '../data/places'
 import { announce, hostedCheckoutUrl, reservationFor, reservationQuery, useBooking, type Reservation } from '../lib/booking'
-import { daysBetween, formatLong, formatRange } from '../lib/dates'
+import { formatLong, formatRange } from '../lib/dates'
 import { useWheelbase } from '../lib/wheelbase'
 import { Calendar, type DateEnd } from './DateRange'
-import { specsOf, usd } from './Fleet'
+import { specsOf } from './Fleet'
 import { Icon } from './Icon'
+import { Picture } from './Picture'
 import './Reserve.css'
 
 /*
@@ -30,7 +31,7 @@ export function ReserveSheet() {
   const [attempt, setAttempt] = useState(0)
   const [sent, setSent] = useState<Reservation | null>(null)
   const box = useRef<HTMLDivElement>(null)
-  const title = useRef<HTMLHeadingElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
   const opener = useRef<HTMLElement | null>(null)
   const uid = useId()
 
@@ -50,7 +51,7 @@ export function ReserveSheet() {
     if (!open) return
     opener.current = document.activeElement as HTMLElement | null
     document.documentElement.style.overflow = 'hidden'
-    requestAnimationFrame(() => title.current?.focus({ preventScroll: true }))
+    requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }))
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close()
       if (e.key === 'Tab' && box.current) trapTab(e, box.current)
@@ -67,7 +68,7 @@ export function ReserveSheet() {
   const base = baseById(v.base)
   const photos = photosOf(v)
   const { from, to } = search
-  const days = from && to ? Math.max(1, daysBetween(from, to)) : 0
+  const title = titleOf(v)
 
   const submit = () => {
     if (!from || !to) {
@@ -106,7 +107,7 @@ export function ReserveSheet() {
           {stage === 'checkout' || stage === 'offline' ? (
             <button type="button" className="rsv__back" onClick={() => setStage('review')}>
               <Icon name="arrowLeft" size={18} />
-              {v.name}
+              {title}
             </button>
           ) : (
             <p className="rsv__kicker">Reserve</p>
@@ -120,7 +121,7 @@ export function ReserveSheet() {
           <>
             <div className="rsv__scroll">
               <figure className="rsv__media">
-                <img key={photos[photo]} src={photos[photo]} alt={`${v.name}, ${v.year} ${MODEL}`} width={1200} height={750} />
+                <Picture key={photos[photo]} name={photos[photo]} alt={`${title}, ${v.year}`} sizes="(min-width: 720px) 560px, 100vw" priority />
                 <span className="rsv__where">
                   <Icon name="pin" size={14} />
                   {base.where}
@@ -130,7 +131,7 @@ export function ReserveSheet() {
                 <div className="rsv__thumbs" role="group" aria-label="Photos">
                   {photos.map((p, i) => (
                     <button key={p} type="button" aria-pressed={i === photo} aria-label={`Photo ${i + 1} of ${photos.length}`} onClick={() => setPhoto(i)}>
-                      <img src={p} alt="" width={120} height={75} />
+                      <Picture name={p} alt="" sizes="120px" />
                     </button>
                   ))}
                 </div>
@@ -138,17 +139,13 @@ export function ReserveSheet() {
 
               <div className="rsv__head">
                 <div>
-                  <h2 className="rsv__name" id={`${uid}-t`} tabIndex={-1} ref={title}>
-                    {v.name}
+                  <h2 className="rsv__name" id={`${uid}-t`} tabIndex={-1} ref={heading}>
+                    {title}
                   </h2>
                   <p className="rsv__model">
-                    {v.year} {MODEL}
+                    {v.year}, {roofs[v.roof].name.toLowerCase()}
                   </p>
                 </div>
-                <p className="rsv__rate">
-                  <strong>{usd(v.dayRate)}</strong>
-                  <span>/ day</span>
-                </p>
               </div>
               <ul className="rsv__specs">
                 {specsOf(v).map((s) => (
@@ -169,7 +166,7 @@ export function ReserveSheet() {
                           .filter((x) => x.base === b.id)
                           .map((x) => (
                             <option key={x.id} value={x.id}>
-                              {x.name}, {x.year}, {usd(x.dayRate)} a day
+                              {titleOf(x)}, {x.year}, {roofs[x.roof].name.toLowerCase()}
                             </option>
                           ))}
                       </optgroup>
@@ -213,21 +210,10 @@ export function ReserveSheet() {
             </div>
 
             <div className="rsv__bar">
-              <div className="rsv__sum" aria-live="polite">
-                {days ? (
-                  <>
-                    <strong>{usd(days * v.dayRate)}</strong>
-                    <span>
-                      {days} {days === 1 ? 'day' : 'days'}, estimated. Final price at checkout.
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <strong>{usd(v.dayRate)}</strong>
-                    <span>a day. Choose dates to see your total.</span>
-                  </>
-                )}
-              </div>
+              <p className="rsv__sum" aria-live="polite">
+                <strong>{from && to ? formatRange(from, to) : 'Choose your dates'}</strong>
+                <span>You’ll see the price, deposit and protection options at checkout, before you pay.</span>
+              </p>
               <button type="button" className="btn btn--book btn--lg rsv__go" onClick={submit} disabled={stage === 'opening'}>
                 {stage === 'opening' ? (
                   <>
@@ -264,7 +250,7 @@ export function ReserveSheet() {
                 <span className="rsv__spin rsv__spin--big" aria-hidden="true" />
                 <p className="h3">Opening secure checkout</p>
                 <p>
-                  {v.name}, {from && to ? formatRange(from, to) : ''}
+                  {title}, {from && to ? formatRange(from, to) : ''}
                 </p>
               </div>
             )}
@@ -275,15 +261,15 @@ export function ReserveSheet() {
               <span className="rsv__tick" aria-hidden="true">
                 <Icon name="check" size={26} />
               </span>
-              <h2 className="rsv__name" id={`${uid}-t`} tabIndex={-1} ref={title}>
-                {v.name} is ready to book
+              <h2 className="rsv__name" id={`${uid}-t`} tabIndex={-1} ref={heading}>
+                Your {title} is ready to book
               </h2>
               {sent && (
                 <dl className="rsv__summary">
                   <div>
                     <dt>Jeep</dt>
                     <dd>
-                      {v.name}, {v.year} {MODEL}
+                      {title}, {v.year}
                     </dd>
                   </div>
                   <div>
@@ -300,7 +286,7 @@ export function ReserveSheet() {
               )}
               <p>Online checkout is being connected to our booking system and opens here shortly.</p>
               {site.contact.email && sent && (
-                <a className="btn btn--ink" href={`mailto:${site.contact.email}?subject=${encodeURIComponent(`Reservation request: ${v.name}`)}&body=${encodeURIComponent(requestText(sent, v.name))}`}>
+                <a className="btn btn--ink" href={`mailto:${site.contact.email}?subject=${encodeURIComponent(`Reservation request: ${title}`)}&body=${encodeURIComponent(requestText(sent, title))}`}>
                   <Icon name="mail" size={18} />
                   Email this request
                 </a>

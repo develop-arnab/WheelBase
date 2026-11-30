@@ -3,5 +3,5 @@ dist
 .env.local
 .DS_Store
 *.log
+*.tsbuildinfo
 _to_delete/
-preview/_build/

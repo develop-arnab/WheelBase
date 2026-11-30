@@ -12,8 +12,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--fog);
-  color: var(--ink);
+  background: var(--salt);
+  color: var(--navy);
   font-family: var(--font-sans);
   font-size: var(--step-0);
   line-height: 1.55;
@@ -65,7 +65,7 @@ a {
 }
 
 :focus-visible {
-  outline: 2.5px solid var(--hydrangea);
+  outline: 2.5px solid var(--focus);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -79,7 +79,7 @@ a {
 
 .display {
   font-weight: 800;
-  font-stretch: 116%;
+  font-stretch: var(--wdth-display);
   letter-spacing: -0.025em;
   line-height: 0.96;
   text-wrap: balance;
@@ -115,13 +115,10 @@ a {
   color: var(--ink-3);
 }
 
-/* Water names on a nautical chart are set in serif italic. We borrow that
-   voice for asides and anything that speaks about the sea. */
+/* Quiet asides: same family, lighter and in slate. (The serif italic this
+   used to switch to is gone: one family across the site.) */
 .chart-voice {
-  font-family: var(--font-chart);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: 0.005em;
+  color: var(--slate);
 }
 
 /* ---------- Layout ---------- */
@@ -129,6 +126,19 @@ a {
 .wrap {
   width: min(100% - 2 * var(--gutter), var(--max));
   margin-inline: auto;
+}
+
+/* 12 columns from tablet up, 4 on phones. Children place themselves with
+   grid-column; nothing is laid out by margins between siblings. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: var(--col-gap);
+}
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
 }
 
 .band {
@@ -176,12 +186,12 @@ a {
 .btn--book {
   background: var(--red);
   color: #fff;
-  box-shadow: 0 10px 24px -12px rgba(194, 65, 59, 0.8);
+  box-shadow: 0 10px 24px -12px rgba(184, 50, 42, 0.75);
 }
 .btn--book:hover {
   background: var(--red-deep);
   translate: 0 -1px;
-  box-shadow: 0 14px 28px -12px rgba(194, 65, 59, 0.85);
+  box-shadow: 0 14px 28px -12px rgba(184, 50, 42, 0.8);
 }
 
 .btn--ink {
@@ -189,7 +199,7 @@ a {
   color: #fff;
 }
 .btn--ink:hover {
-  background: #14365a;
+  background: #1b2a6e;
 }
 
 .btn--ghost {

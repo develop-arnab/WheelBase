@@ -160,22 +160,6 @@
   margin-top: 0.4rem;
   color: var(--ink-3);
 }
-.rsv__rate {
-  display: grid;
-  justify-items: end;
-  line-height: 1;
-  white-space: nowrap;
-}
-.rsv__rate strong {
-  font-size: 1.6rem;
-  font-weight: 800;
-  font-stretch: 110%;
-}
-.rsv__rate span {
-  margin-top: 0.3rem;
-  font-size: 0.82rem;
-  color: var(--ink-3);
-}
 .rsv__specs {
   display: flex;
   flex-wrap: wrap;

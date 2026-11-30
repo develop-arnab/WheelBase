@@ -72,7 +72,7 @@ export function Header() {
             </div>
           )}
           <button type="button" className="btn btn--book btn--lg header__menubook" onClick={book}>
-            Book now
+            Reserve
           </button>
         </nav>
         {phone && (
@@ -81,7 +81,7 @@ export function Header() {
           </a>
         )}
         <button type="button" className="btn btn--book header__book" onClick={book}>
-          Book now
+          Reserve
         </button>
         <button className="header__burger" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} aria-controls="main-nav" onClick={() => setMenu((m) => !m)}>
           <span />
