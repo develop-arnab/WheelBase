@@ -83,6 +83,33 @@
   width: 100%;
   height: auto;
 }
+/*
+  The near wheels, laid over their own place in the render. Each picture is
+  the wheel flattened into a circle (assets/images/hero/); the outer box
+  rotates and squashes it back into the wheel's ellipse, the inner box spins
+  it. Numbers come from fitting the rims in the render (fractions of 1200 × 750).
+*/
+.car__wheel {
+  position: absolute;
+  aspect-ratio: 1;
+}
+.car__wheel--front {
+  left: 42.208%;
+  top: 51.52%;
+  width: 17%;
+  transform: rotate(12deg) scale(0.7453, 0.9962);
+}
+.car__wheel--rear {
+  left: 78.667%;
+  top: 44.68%;
+  width: 11.833%;
+  transform: rotate(4.9deg) scale(0.679, 0.995);
+}
+.car__spin img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
 /* sand kicked up by the tyres (made by HeroCar.tsx while it drives) */
 .car__dust {
   position: absolute;

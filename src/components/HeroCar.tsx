@@ -8,6 +8,10 @@ import { Picture } from './Picture'
   heading: it appears small on the horizon to the right, comes towards us and
   to the left, and brakes to a stop in its parking spot. The motion is real
   perspective, not a slide and a zoom:
+  - the two near wheels turn: each is cut from the render, flattened into a
+    circle (assets/images/hero/), and laid back over its own place squashed
+    into the same ellipse, so it can spin in perspective. They turn with the
+    distance covered, fast and blurred while it rushes in, slowing to a stop;
   - its distance shrinks on a braking curve, and both its size and its place
     on screen follow 1 / distance, so it creeps while far away and rushes in
     as it nears, always on the line from the vanishing point;
@@ -26,6 +30,8 @@ const REAR_WHEEL = { x: 0.83, y: 0.66 } // near rear tyre on the ground
 /* The vanishing point of the car's heading, from GROUND, in widths of the render.
    It lies on the horizon (the top of the sea band in Hero.css, 62% down the picture). */
 const VANISH = { x: 0.43, y: -0.1 }
+/* the near wheels drawn over the render: see Hero.css for their placement */
+const WHEEL_TURNS = 5 // over the whole approach; more would strobe backwards at 60 fps
 
 const DELAY = 250
 const DRIVE_MS = 2300
@@ -40,15 +46,24 @@ type Props = { start: boolean; onLoad: () => void }
 export function HeroCar({ start, onLoad }: Props) {
   const car = useRef<HTMLDivElement>(null)
   const body = useRef<HTMLDivElement>(null)
+  const front = useRef<HTMLDivElement>(null)
+  const rear = useRef<HTMLDivElement>(null)
+
+  // three pictures; tell the hero once all are in
+  const loaded = useRef(0)
+  const one = () => {
+    loaded.current += 1
+    if (loaded.current === 3) onLoad()
+  }
 
   // layout effect: the car must be placed far away before the first frame it is visible
   // (runs once, when `start` turns true; its cleanup stops the drive if the hero goes away)
   useLayoutEffect(() => {
     if (!start) return
     const el = car.current
-    if (!el || !body.current) return
+    if (!el || !body.current || !front.current || !rear.current) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !el.animate) return
-    return drive(el, body.current)
+    return drive(el, body.current, [front.current, rear.current])
   }, [start])
 
   return (
@@ -61,15 +76,26 @@ export function HeroCar({ start, onLoad }: Props) {
           alt="A red Jeep Wrangler Rubicon with its sky roof closed"
           sizes="(min-width: 1100px) 52vw, (min-width: 768px) 80vw, 100vw"
           priority
-          onLoad={onLoad}
+          onLoad={one}
         />
+        {/* each wheel: the outer box squashes a circle into the wheel's ellipse, the inner one spins */}
+        <div className="car__wheel car__wheel--front">
+          <div className="car__spin" ref={front}>
+            <Picture name="hero/wheel-front" alt="" sizes="(min-width: 1100px) 9vw, 17vw" priority onLoad={one} />
+          </div>
+        </div>
+        <div className="car__wheel car__wheel--rear">
+          <div className="car__spin" ref={rear}>
+            <Picture name="hero/wheel-rear" alt="" sizes="(min-width: 1100px) 6vw, 12vw" priority onLoad={one} />
+          </div>
+        </div>
       </div>
     </div>
   )
 }
 
 /** Runs the drive. Returns a function that stops it and leaves the car parked. */
-function drive(el: HTMLElement, body: HTMLElement) {
+function drive(el: HTMLElement, body: HTMLElement, wheels: HTMLElement[]) {
   const w = el.offsetWidth
   const vx = VANISH.x * w
   const vy = VANISH.y * w
@@ -79,8 +105,17 @@ function drive(el: HTMLElement, body: HTMLElement) {
   // the approach, sampled: distance z falls from FAR to 1 on the braking curve;
   // scale is 1/z and the car sits that far along the line from the vanishing point
   const frames: Keyframe[] = []
+  const spin: Keyframe[] = []
   for (let i = 0; i <= STEPS; i++) {
     const t = i / STEPS
+    // wheels: turned by the distance still to cover (they end where the render has them),
+    // anticlockwise as the car moves forward to the left; blurred in proportion to their speed
+    const speed = 2.6 * Math.pow(1 - t, 1.6) // the slope of brake(t)
+    spin.push({
+      offset: t,
+      transform: `rotate(${(WHEEL_TURNS * 360 * (1 - brake(t))).toFixed(1)}deg)`,
+      filter: speed > 0.15 ? `blur(${Math.min(1.5, speed * 0.6).toFixed(2)}px)` : 'none',
+    })
     const z = FAR + (1 - FAR) * brake(t)
     const s = 1 / z
     const k = 1 - s
@@ -93,6 +128,7 @@ function drive(el: HTMLElement, body: HTMLElement) {
   }
   el.style.transformOrigin = `${GROUND.x * 100}% ${GROUND.y * 100}%`
   anims.push(el.animate(frames, { duration: DRIVE_MS, delay: DELAY, easing: 'linear', fill: 'backwards' }))
+  for (const wheel of wheels) anims.push(wheel.animate(spin, { duration: DRIVE_MS, delay: DELAY, easing: 'linear', fill: 'backwards' }))
 
   // braking: the nose dips while it slows, then the body rebounds once stopped
   const dip = Math.max(1.5, w * 0.007)
@@ -100,8 +136,8 @@ function drive(el: HTMLElement, body: HTMLElement) {
     body.animate(
       [
         { transform: 'none' },
-        { transform: `translateY(${dip}px) rotate(-1.2deg)`, offset: 0.5 },
-        { transform: `translateY(${-dip * 0.3}px) rotate(0.4deg)`, offset: 0.78 },
+        { transform: `translateY(${dip}px) rotate(-0.9deg)`, offset: 0.5 },
+        { transform: `translateY(${-dip * 0.3}px) rotate(0.3deg)`, offset: 0.78 },
         { transform: 'none' },
       ],
       { duration: 1100, delay: DELAY + DRIVE_MS * 0.62, easing: 'ease-in-out' },

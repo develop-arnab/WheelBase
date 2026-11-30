@@ -77,7 +77,10 @@ only once. On scroll the words move faster than the Jeep. Everything else stays 
 - Hero arrival: the words rise, then the Jeep drives in front first from far away: it appears
   small and hazy on the horizon to the right and comes towards us along its own heading, in
   true perspective (size and position follow 1 / distance on a braking curve, so it creeps while
-  far and rushes in as it nears), its shadow travelling with it. It brakes with a nose dip and
+  far and rushes in as it nears), its shadow travelling with it. The two near wheels turn:
+  each was fitted (ellipse fit on its rim), flattened into a circle (`assets/images/hero/`) and
+  laid back over the render squashed into the same ellipse, so it spins in perspective, blurred
+  while fast, slowing to a stop with the car. It brakes with a nose dip and
   rebound, dust lifts from the near wheels, then the sentence and buttons follow
   (`HeroCar.tsx`). The sea band's top edge is the horizon the car comes from. Scroll depth: the words leave faster than the Jeep. Reduced motion:
   everything simply in place.
