@@ -12,6 +12,7 @@ export const site = {
   services: 'Location-specific delivery, extended and seasonal rentals',
   nav: [
     { label: 'Fleet', href: '#fleet' },
+    { label: 'The Rubicon', href: '#rubicon' },
     { label: 'How it works', href: '#how' },
     { label: 'FAQ', href: '#faq' },
     { label: 'Contact', href: '#contact' },

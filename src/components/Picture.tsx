@@ -28,9 +28,11 @@ type Props = {
   priority?: boolean
   className?: string
   style?: CSSProperties
+  /** called once the file has loaded (or failed), e.g. to start an animation that needs it */
+  onLoad?: () => void
 }
 
-export function Picture({ name, alt, sizes, priority, className, style }: Props) {
+export function Picture({ name, alt, sizes, priority, className, style, onLoad }: Props) {
   const e = manifest[name]
   const [loaded, setLoaded] = useState(false)
   if (!e) {
@@ -50,7 +52,11 @@ export function Picture({ name, alt, sizes, priority, className, style }: Props)
         loading={priority ? 'eager' : 'lazy'}
         decoding={priority ? 'sync' : 'async'}
         fetchPriority={priority ? 'high' : 'auto'}
-        onLoad={() => setLoaded(true)}
+        onLoad={() => {
+          setLoaded(true)
+          onLoad?.()
+        }}
+        onError={onLoad}
         data-loaded={loaded || undefined}
         style={{
           ...style,

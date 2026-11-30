@@ -6,6 +6,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent; /* every control has its own pressed state */
   scroll-behavior: smooth;
   scroll-padding-top: var(--header-h);
 }
@@ -51,6 +52,12 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+}
+
+button,
+a,
+[role='button'] {
+  touch-action: manipulation; /* no double-tap zoom delay on phones */
 }
 
 button {

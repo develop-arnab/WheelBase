@@ -1,12 +1,17 @@
 /*
-  Hero: the words, the Jeep in front of them, then the sentence and the action.
+  Hero: the words, the Jeep in front of them, then the sentence, the pick-up
+  points and the action.
 
   Phones: everything stacks; the Jeep is pulled up over the lower half of
   "Islands". From 1100px: the words run across the top, the Jeep sits on the
   right over "Islands", and the sentence and buttons fill the space to its left.
+
+  Two kinds of movement, kept on separate properties so they never fight:
+  the arrival animates `transform`; scroll depth moves `translate`.
 */
 
 .hero {
+  --p: 0;
   position: relative;
   padding-top: calc(var(--header-h) + var(--s-5));
   padding-bottom: var(--s-8);
@@ -15,6 +20,9 @@
 }
 
 .hero__grid {
+  /* the size the words are actually set at: the scale, capped so "Islands"
+     (about 4.6em in Archivo at full width, weight 800) never runs off the page */
+  --hero-size: min(var(--step-hero), calc((100vw - 2 * var(--gutter)) / 4.9));
   display: grid;
   grid-template-columns: minmax(0, 1fr);
 }
@@ -24,16 +32,14 @@
 .hero__word {
   position: relative;
   z-index: 1;
-  /* as large as the scale allows, but never wider than the page: "Islands"
-     in Archivo at full width and weight 800 measures about 4.6em */
-  font-size: min(var(--step-hero), calc((100vw - 2 * var(--gutter)) / 4.9));
+  font-size: var(--hero-size);
   font-weight: 800;
   font-stretch: var(--wdth-display);
   line-height: 0.84;
   letter-spacing: -0.04em;
   color: var(--navy);
-  /* the wide face at this size needs the room; never let it wrap mid-word */
   white-space: nowrap;
+  translate: 0 calc(var(--p) * -22vh);
 }
 .hero__line {
   display: block;
@@ -45,18 +51,53 @@
   position: relative;
   z-index: 2;
   /* pulled up over the lower half of the second line */
-  margin-top: calc(var(--step-hero) * -0.5);
+  margin-top: calc(var(--hero-size) * -0.5);
   margin-inline: calc(var(--gutter) * -0.5);
   pointer-events: none;
+  translate: 0 calc(var(--p) * -7vh);
 }
-.hero__jeep img {
+/* a pale band of sea behind the car, running the width of the screen, so the
+   Jeep stands somewhere instead of floating on white */
+.hero__jeep::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -100vw;
+  right: -100vw;
+  top: 50%;
+  height: 38%;
+  border-top: 1px solid #cfe3e6;
+  background: linear-gradient(180deg, #e3eff1 0%, #eef6f7 45%, var(--salt) 100%);
+}
+.hero__car {
+  position: relative;
+}
+.hero__car picture {
+  display: block;
+  transform-origin: 62% 86%; /* about the rear wheels, so braking dips the nose */
+}
+.hero__car img {
   width: 100%;
   height: auto;
 }
+/* the ground shadow that spreads as the car comes to rest */
+.hero__ground {
+  position: absolute;
+  left: 14%;
+  right: 8%;
+  bottom: 9%;
+  height: 11%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(14, 25, 79, 0.2), rgba(14, 25, 79, 0.07) 60%, transparent);
+  filter: blur(6px);
+}
 
-/* ---------- Sentence and action ---------- */
+/* ---------- Sentence, pick-up points, action ---------- */
 
 .hero__foot {
+  /* above the Jeep's layer, whose sea band runs behind this text on wide screens */
+  position: relative;
+  z-index: 3;
   display: grid;
   gap: var(--s-5);
   margin-top: var(--s-2);
@@ -68,15 +109,196 @@
   color: var(--navy-soft);
   text-wrap: pretty;
 }
+
+.hero__where {
+  display: grid;
+  gap: var(--s-2);
+}
+.hero__where-label {
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--slate);
+}
+.hero__places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.hero__place {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  padding: 0 0.95rem 0 0.75rem;
+  border-radius: var(--r-pill);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--navy);
+  background: var(--fog);
+  transition:
+    background-color var(--t-fast),
+    color var(--t-fast),
+    transform var(--t-med) var(--ease-spring);
+}
+.hero__place svg {
+  color: var(--slate);
+  transition: color var(--t-fast);
+}
+.hero__place:hover {
+  background: var(--navy);
+  color: var(--salt);
+}
+.hero__place:hover svg {
+  color: var(--salt);
+}
+.hero__place:active {
+  transform: scale(0.96);
+}
+
 .hero__ctas {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--s-3);
 }
 
+/* ---------- Arrival ---------- */
+
+/* before it starts: words low and clear, car off to the right, the rest hidden */
+.hero[data-arrive='wait'] .hero__line,
+.hero[data-arrive='wait'] .hero__foot {
+  opacity: 0;
+}
+.hero[data-arrive='wait'] .hero__car,
+.hero[data-arrive='wait'] .hero__ground {
+  opacity: 0;
+}
+
+.hero[data-arrive='go'] .hero__line {
+  animation: hero-rise 0.95s var(--ease-out) both;
+}
+.hero[data-arrive='go'] .hero__line + .hero__line {
+  animation-delay: 0.1s;
+}
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.32em);
+  }
+}
+
+/* drive in, brake, settle */
+.hero[data-arrive='go'] .hero__car {
+  animation: hero-drive 1.25s var(--ease-drive) 0.3s both;
+}
+.hero[data-arrive='go'] .hero__car picture {
+  animation: hero-settle 0.75s ease-out 1.4s both;
+}
+@keyframes hero-drive {
+  0% {
+    opacity: 1;
+    transform: translateX(105vw);
+    filter: blur(5px);
+  }
+  55% {
+    filter: blur(1.5px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes hero-settle {
+  0% {
+    transform: none;
+  }
+  35% {
+    transform: translateY(1.2%) rotate(-0.9deg);
+  }
+  70% {
+    transform: translateY(-0.3%) rotate(0.25deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.hero[data-arrive='go'] .hero__ground {
+  animation: hero-ground 1s var(--ease-out) 0.95s both;
+}
+@keyframes hero-ground {
+  from {
+    opacity: 0;
+    transform: scaleX(0.35);
+  }
+}
+
+.hero[data-arrive='go'] .hero__foot {
+  animation: hero-foot 0.8s var(--ease-out) 1.25s both;
+}
+@keyframes hero-foot {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__word,
+  .hero__jeep {
+    translate: none;
+  }
+  .hero .hero__line,
+  .hero .hero__car,
+  .hero .hero__car picture,
+  .hero .hero__ground,
+  .hero .hero__foot {
+    animation: none !important;
+    opacity: 1;
+  }
+}
+
+/* ---------- Phones ---------- */
+
 @media (max-width: 560px) {
-  .hero__ctas .btn {
-    flex: 1 1 100%;
+  .hero {
+    padding-bottom: var(--s-7);
+  }
+  .hero__foot {
+    gap: var(--s-4);
+  }
+  .hero__lede {
+    font-size: 1.0625rem;
+  }
+  /* the four places scroll sideways in one row rather than wrapping */
+  .hero__places {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+  }
+  .hero__places::-webkit-scrollbar {
+    display: none;
+  }
+  .hero__places li {
+    flex: none;
+  }
+  .hero__ctas {
+    display: grid;
+    gap: var(--s-2);
+  }
+  /* one strong button; the second reads as a link */
+  .hero__how {
+    min-height: 2.75rem;
+    background: none;
+    box-shadow: none;
+    color: var(--navy);
+  }
+  .hero__how:hover {
+    background: none;
+    color: var(--navy);
   }
 }
 
@@ -84,7 +306,7 @@
   .hero__jeep {
     width: 82%;
     justify-self: end;
-    margin-top: calc(var(--step-hero) * -0.62);
+    margin-top: calc(var(--hero-size) * -0.62);
     margin-inline: 0;
   }
 }
@@ -102,13 +324,22 @@
     grid-column: 6 / -1;
     grid-row: 1 / span 2;
     align-self: start;
-    margin: calc(var(--step-hero) * 0.92) calc(var(--gutter) * -0.6) 0 0;
+    margin: calc(var(--hero-size) * 0.92) calc(var(--gutter) * -0.6) 0 0;
   }
   .hero__foot {
     grid-column: 1 / 6;
     grid-row: 2;
     align-self: end;
     margin: var(--s-6) 0 var(--s-4);
+  }
+  /* the four places on one line beside the Jeep */
+  .hero__places {
+    gap: var(--s-1);
+  }
+  .hero__place {
+    min-height: 2.25rem;
+    padding: 0 0.75rem 0 0.6rem;
+    font-size: 0.86rem;
   }
 }
 

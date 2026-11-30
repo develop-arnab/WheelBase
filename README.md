@@ -47,7 +47,9 @@ src/
   components/Hero.tsx      first screen
   components/Fleet.tsx     the fleet grid and its filters
   components/Reserve.tsx   the reserve panel and the Wheelbase handoff
+  components/Rubicon.tsx   Inside the Rubicon
   components/Info.tsx      how it works, FAQ, closing band
+  components/MobileBar.tsx phones: the Reserve bar at the bottom of the screen
   components/Picture.tsx   every image on the site
   config/site.ts           brand, navigation, contact details, Wheelbase settings
   data/fleet.ts            the fleet (stand-in until the client's list arrives)

@@ -4,7 +4,9 @@ import { Footer } from './components/Footer'
 import { Header } from './components/Header'
 import { Hero } from './components/Hero'
 import { Closing, Faq, HowItWorks } from './components/Info'
+import { MobileBar } from './components/MobileBar'
 import { ReserveSheet } from './components/Reserve'
+import { Rubicon } from './components/Rubicon'
 
 export function App() {
   return (
@@ -16,11 +18,13 @@ export function App() {
       <main>
         <Hero />
         <Fleet />
+        <Rubicon />
         <HowItWorks />
         <Faq />
         <Closing />
       </main>
       <Footer />
+      <MobileBar />
       <ReserveSheet />
     </BookingProvider>
   )

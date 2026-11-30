@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
 import { FAMILY, fleet, photosOf, roofs, SPECS, titleOf, yearSpan, type Roof, type Vehicle } from '../data/fleet'
 import { baseById, bases } from '../data/places'
 import { useBooking } from '../lib/booking'
@@ -6,13 +6,12 @@ import { Icon, type IconName } from './Icon'
 import { Picture } from './Picture'
 import './Fleet.css'
 
-/** The badges every card and the reserve panel show, read from the data. */
-export function specsOf(v: Vehicle): { icon: IconName; label: string }[] {
+/** The specs every card and the reserve panel show. The roof is in each card's subtitle. */
+export function specsOf(): { icon: IconName; label: string }[] {
   return [
     { icon: 'axle', label: SPECS.drive },
     { icon: 'gauge', label: SPECS.transmission },
     { icon: 'people', label: `${SPECS.seats} seats` },
-    { icon: 'roof', label: roofs[v.roof].name },
   ]
 }
 
@@ -24,6 +23,9 @@ export function Fleet() {
 
   const list = useMemo(() => fleet.filter((v) => (!search.location || v.base === search.location) && (!roof || v.roof === roof)), [search.location, roof])
   const filtered = Boolean(search.location || roof)
+  const track = useRef<HTMLUListElement>(null)
+  const listKey = `${search.location}|${roof}`
+  const at = useCarousel(track, list.length, listKey)
   const where = search.location ? baseById(search.location).name : null
 
   return (
@@ -81,11 +83,24 @@ export function Fleet() {
         </p>
 
         {list.length ? (
-          <ul className="fleet__grid" key={`${search.location}|${roof}`}>
-            {list.map((v) => (
-              <Card key={v.id} v={v} onReserve={() => reserve(v.id)} />
-            ))}
-          </ul>
+          <>
+            <ul className="fleet__grid" key={listKey} ref={track}>
+              {list.map((v) => (
+                <Card key={v.id} v={v} onReserve={() => reserve(v.id)} />
+              ))}
+            </ul>
+            {/* phones: where you are in the swipeable row */}
+            {list.length > 1 && (
+              <div className="fleet__pager" aria-hidden="true">
+                <span className="fleet__track">
+                  <span style={{ '--at': at, '--n': list.length } as CSSProperties} />
+                </span>
+                <span className="fleet__count">
+                  {at + 1} of {list.length}
+                </span>
+              </div>
+            )}
+          </>
         ) : (
           <div className="fleet__empty">
             <p className="h3">No Jeeps match those filters.</p>
@@ -128,7 +143,7 @@ function Card({ v, onReserve }: { v: Vehicle; onReserve: () => void }) {
           </p>
         </div>
         <ul className="vcard__specs" aria-label="Specifications">
-          {specsOf(v).map((s) => (
+          {specsOf().map((s) => (
             <li key={s.label}>
               <Icon name={s.icon} size={15} />
               {s.label}
@@ -144,4 +159,36 @@ function Card({ v, onReserve }: { v: Vehicle; onReserve: () => void }) {
       </div>
     </li>
   )
+}
+
+/*
+  Phones show the fleet as a row you swipe (see Fleet.css). This reports
+  which card is at the start of the row, for the pager under it.
+*/
+/** `listKey` changes whenever the filters swap the list for a new one */
+function useCarousel(ref: RefObject<HTMLUListElement | null>, count: number, listKey: string) {
+  const [at, setAt] = useState(0)
+  useEffect(() => {
+    setAt(0)
+    const el = ref.current
+    if (!el) return
+    el.scrollLeft = 0
+    let raf = 0
+    const on = () => {
+      if (raf) return
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        const first = el.firstElementChild as HTMLElement | null
+        if (!first) return
+        const step = first.offsetWidth + parseFloat(getComputedStyle(el).columnGap || '0')
+        setAt(Math.min(count - 1, Math.max(0, Math.round(el.scrollLeft / step))))
+      })
+    }
+    el.addEventListener('scroll', on, { passive: true })
+    return () => {
+      el.removeEventListener('scroll', on)
+      cancelAnimationFrame(raf)
+    }
+  }, [ref, count, listKey])
+  return at
 }

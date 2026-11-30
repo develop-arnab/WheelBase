@@ -8,7 +8,7 @@ export function Footer() {
   const { setSearch } = useBooking()
   const { phone, email } = site.contact
   return (
-    <footer className="footer">
+    <footer className="footer" id="site-footer">
       <div className="wrap footer__grid">
         <div className="footer__brand">
           <Logo variant="badge-island" />

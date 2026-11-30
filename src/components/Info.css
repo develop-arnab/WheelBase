@@ -196,11 +196,23 @@
     gap: 1rem;
     align-items: start;
   }
+  /* the rail and its nodes already show the order; the cropped numerals
+     only crowd a narrow card, so phones drop them */
   .hstep__card {
-    padding-top: clamp(4.25rem, 16vw, 5rem);
+    padding: var(--s-5);
   }
   .hstep__num {
-    font-size: clamp(4.5rem, 20vw, 6rem);
+    display: none;
+  }
+  .hstep__node {
+    margin-top: var(--s-3);
+  }
+}
+/* lift on hover only where there is a pointer that hovers (not on a tap) */
+@media (hover: none) {
+  .hstep:hover .hstep__card {
+    translate: none;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sand-3) 35%, transparent);
   }
 }
 @media (prefers-reduced-motion: reduce) {

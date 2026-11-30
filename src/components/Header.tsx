@@ -1,5 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { site } from '../config/site'
+import { bases } from '../data/places'
+import { useBooking } from '../lib/booking'
 import { Icon } from './Icon'
 import './Header.css'
 
@@ -21,6 +23,7 @@ export function Header() {
   const [menu, setMenu] = useState(false)
   const [solid, setSolid] = useState(false)
   const { phone, email } = site.contact
+  const { setSearch } = useBooking()
 
   useEffect(() => {
     const on = () => setSolid(window.scrollY > 12)
@@ -50,11 +53,31 @@ export function Header() {
           <Logo />
         </a>
         <nav className="header__nav" id="main-nav" aria-label="Main">
-          {site.nav.map((n) => (
-            <a key={n.href} href={n.href} onClick={() => setMenu(false)}>
+          {site.nav.map((n, i) => (
+            <a key={n.href} href={n.href} onClick={() => setMenu(false)} style={{ '--i': i } as CSSProperties}>
               {n.label}
             </a>
           ))}
+          {/* phones: the four pick-up points as shortcuts into the fleet */}
+          <div className="header__places" style={{ '--i': site.nav.length } as CSSProperties}>
+            <p className="header__places-label">Pick up in</p>
+            <ul>
+              {bases.map((b) => (
+                <li key={b.id}>
+                  <a
+                    href="#fleet"
+                    onClick={() => {
+                      setSearch({ location: b.id })
+                      setMenu(false)
+                    }}
+                  >
+                    <Icon name="pin" size={16} />
+                    {b.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
           {(phone || email) && (
             <div className="header__contact">
               {phone && (
@@ -71,8 +94,8 @@ export function Header() {
               )}
             </div>
           )}
-          <button type="button" className="btn btn--book btn--lg header__menubook" onClick={book}>
-            Reserve
+          <button type="button" className="btn btn--book btn--lg header__menubook" onClick={book} style={{ '--i': site.nav.length + 1 } as CSSProperties}>
+            Reserve a Jeep
           </button>
         </nav>
         {phone && (

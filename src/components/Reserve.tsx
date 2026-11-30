@@ -148,7 +148,7 @@ export function ReserveSheet() {
                 </div>
               </div>
               <ul className="rsv__specs">
-                {specsOf(v).map((s) => (
+                {specsOf().map((s) => (
                   <li key={s.label}>
                     <Icon name={s.icon} size={15} />
                     {s.label}

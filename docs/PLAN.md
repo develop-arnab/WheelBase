@@ -47,11 +47,12 @@ only once. On scroll the words move faster than the Jeep. Everything else stays 
 
 1. **Header:** logo, three links, red Reserve. Clear over the hero, white once you scroll.
 2. **Hero:** the moment above.
-3. **The fleet:** photo cards (model, pick-up point, Reserve). Tapping a card opens a full-screen
+3. **The fleet:** (phones: a swipeable row) photo cards (model, pick-up point, Reserve). Tapping a card opens a full-screen
    sheet: the photo morphs from the card into the sheet, a swipeable gallery, Reserve.
    If the fleet turns out to be one model in a few colours, this becomes a showroom instead:
    one big Jeep with colour swatches, the photo swapping with a wipe in the paint colour.
-4. **Inside the Rubicon:** leather, power sky roof, low miles, as a photo gallery.
+4. **Inside the Rubicon:** power sky roof, premium leather, brand-new and low miles, Rubicon 4x4.
+   A photo gallery once the client's interior and roof-open photos arrive.
 5. **Where to pick up:** a simple coastline drawing of the four places; the ferry route draws in
    once, pins open on tap.
 6. **How booking works:** three steps (a real sequence, so numbered).
@@ -72,8 +73,21 @@ only once. On scroll the words move faster than the Jeep. Everything else stays 
 - Fixed the Wheelbase hosted-store link (it lacked `store_type=auto`, so it would have shown RVs,
   and passed parameters Wheelbase doesn't read).
 
-**2. Header and hero (1–2 days).** The arrival sequence, the scroll depth, a reduced-motion
-version. Tuned on phone sizes first.
+**2. Header and hero, plus a phone pass. Done.**
+- Hero arrival: the words rise, the Jeep drives in with motion blur, brakes and dips on its
+  suspension, its shadow spreads, then the sentence and buttons follow. Waits for the Jeep's
+  picture (1.2 s at most). Scroll depth: the words leave faster than the Jeep. Reduced motion:
+  everything simply in place.
+- A pale sea band behind the Jeep so it stands somewhere; the four pick-up points as shortcuts
+  that filter the fleet.
+- Phones: full-screen menu (it was squashed into the header by the header's blur) with
+  pick-up shortcuts; header Reserve moved to a bar at the bottom of the screen that appears once
+  the hero is gone and steps aside wherever the page has its own Reserve in view; the fleet is a
+  swipeable row with a pager instead of eleven stacked cards (page height 10,250 → 6,050 px);
+  one-line specs; no clipped numerals in How it works; smaller footer badge; safe-area insets,
+  no tap flash, no double-tap delay.
+- New "Inside the Rubicon" section with four features, all from the client's own claims or true
+  of every Rubicon.
 
 **3. Fleet and vehicle sheet (about 2 days).** Card redesign, the card-to-sheet morph (View
 Transitions API with a plain fallback), the gallery, swipe on phones. Showroom variant if the

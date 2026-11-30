@@ -10,7 +10,7 @@ const paths: Record<string, string> = {
   kayak: 'M2 14c4-3 16-3 20 0-4 3-16 3-20 0ZM10 14h4M6 6l12 14',
   boards: 'M5 4h5v16H5zM14 4h5v16h-5zM5 8h5M5 12h5M5 16h5M14 8h5M14 12h5M14 16h5',
   cooler: 'M4 9h16v10H4zM4 9l1-3h14l1 3M10 6V4h4v2M4 13h16',
-  seat: 'M8 3h6a2 2 0 0 1 2 2v7l2 3v6H9l-3-8V5a2 2 0 0 1 2-2ZM9 21v-3M16 15H8',
+  seat: 'M7 3.5h4.5A1.5 1.5 0 0 1 13 5l1 8h3.5a2 2 0 0 1 2 2v2H9a2 2 0 0 1-1.9-1.4L5.5 5.6A1.7 1.7 0 0 1 7 3.5ZM9 17v3.5M17.5 17v3.5',
   ferry: 'M4 15h16l-2 4H6zM7 15v-4h10v4M10 11V8h4v3M3 21c3-1.3 6-1.3 9 0s6 1.3 9 0',
   sand: 'M3 17c3-2 6-2 9 0s6 2 9 0M6 12h.01M10 10h.01M14 12h.01M18 10h.01M8 15h.01M16 15h.01',
   check: 'M5 12.5 10 17l9-10',

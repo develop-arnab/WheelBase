@@ -247,3 +247,98 @@
     padding: 1.1rem 1.1rem 1.15rem;
   }
 }
+
+/* ---------- pager (phones only) ---------- */
+.fleet__pager {
+  display: none;
+}
+
+/*
+  Phones: the fleet is a row you swipe, one card and a peek of the next,
+  instead of eleven cards stacked into a very long page. The roof filter
+  goes (the subtitle on each card says the roof), and Reserve spans the card.
+*/
+@media (max-width: 720px) {
+  .pills--quiet {
+    display: none;
+  }
+  .filters {
+    padding-bottom: var(--s-4);
+  }
+  .fleet__status {
+    margin: var(--s-4) 0 var(--s-4);
+  }
+  .fleet__grid {
+    display: flex;
+    gap: var(--s-3);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: var(--s-1) var(--gutter) var(--s-4);
+    scroll-padding-inline: var(--gutter);
+  }
+  .fleet__grid::-webkit-scrollbar {
+    display: none;
+  }
+  .vcard {
+    flex: 0 0 84%;
+    scroll-snap-align: start;
+  }
+  .vcard:hover {
+    translate: none;
+  }
+  .vcard__body {
+    gap: var(--s-3);
+  }
+  .vcard__name {
+    font-size: 1.3rem;
+  }
+  /* specs read as one quiet line rather than a block of chips */
+  .vcard__specs {
+    flex-wrap: nowrap;
+    gap: var(--s-3);
+  }
+  .vcard__specs li {
+    padding: 0;
+    background: none;
+    white-space: nowrap;
+  }
+  .vcard__foot {
+    padding-top: var(--s-3);
+  }
+  .vcard__reserve {
+    width: 100%;
+    min-height: 3rem;
+  }
+
+  .fleet__pager {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+  }
+  .fleet__track {
+    position: relative;
+    flex: 1;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--line);
+    overflow: hidden;
+  }
+  .fleet__track span {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(100% / var(--n));
+    border-radius: inherit;
+    background: var(--navy);
+    transform: translateX(calc(var(--at) * 100%));
+    transition: transform 0.35s var(--ease-out);
+  }
+  .fleet__count {
+    font-size: var(--step--1);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--slate);
+  }
+}
