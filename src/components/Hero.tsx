@@ -3,7 +3,7 @@ import { bases, type BaseId } from '../data/places'
 import { useBooking } from '../lib/booking'
 import { toFleet } from './Header'
 import { Icon } from './Icon'
-import { Picture } from './Picture'
+import { HeroCar } from './HeroCar'
 import './Hero.css'
 
 /*
@@ -12,9 +12,10 @@ import './Hero.css'
   points as shortcuts, and Reserve.
 
   The arrival, once per visit: the two lines rise, then the Jeep drives in
-  from the right, brakes, dips on its suspension and settles while its
-  shadow spreads under it; the sentence and buttons follow. It waits for the
-  Jeep's picture (or 1.2 s at most) so the car never drives in empty.
+  from the right with its wheels turning and sand kicking up, brakes, dips on
+  its suspension and settles while its shadow spreads under it; the sentence
+  and buttons follow. The drive itself is in HeroCar.tsx. It waits for the
+  Jeep's pictures (1.5 s at most) so the car never drives in empty.
 
   On scroll the words leave faster than the Jeep, which gives the screen depth.
   With reduced motion everything is simply in place.
@@ -26,9 +27,10 @@ export function Hero() {
   const ref = useRef<HTMLElement>(null)
   const [arrive, setArrive] = useState<'wait' | 'go'>(() => (reduced() ? 'go' : 'wait'))
   const go = useCallback(() => setArrive('go'), [])
+  // start once the Jeep's pictures are in, or after 1.5 s whatever happens
   useEffect(() => {
     if (arrive === 'go') return
-    const t = window.setTimeout(go, 1200)
+    const t = window.setTimeout(go, 1500)
     return () => window.clearTimeout(t)
   }, [arrive, go])
   useDepth(ref)
@@ -47,15 +49,7 @@ export function Hero() {
         </h1>
         <div className="hero__jeep">
           <span className="hero__ground" aria-hidden="true" />
-          <div className="hero__car">
-            <Picture
-              name="fleet/red-sky-card"
-              alt="A red Jeep Wrangler Rubicon with its sky roof closed"
-              sizes="(min-width: 1100px) 52vw, (min-width: 768px) 80vw, 100vw"
-              priority
-              onLoad={go}
-            />
-          </div>
+          <HeroCar start={arrive === 'go'} onLoad={go} />
         </div>
         <div className="hero__foot">
           <p className="hero__lede">Brand-new Jeep Wrangler Rubicons with premium leather, low miles and a power sky roof, ready when you step off the ferry.</p>

@@ -45,6 +45,7 @@ src/
   styles/base.css          resets, type roles, grid, buttons
   styles/sections.css      the shared section and heading system
   components/Hero.tsx      first screen
+  components/HeroCar.tsx   the Jeep that drives in (body and wheels from assets/images/hero/)
   components/Fleet.tsx     the fleet grid and its filters
   components/Reserve.tsx   the reserve panel and the Wheelbase handoff
   components/Rubicon.tsx   Inside the Rubicon

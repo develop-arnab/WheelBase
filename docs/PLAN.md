@@ -74,9 +74,13 @@ only once. On scroll the words move faster than the Jeep. Everything else stays 
   and passed parameters Wheelbase doesn't read).
 
 **2. Header and hero, plus a phone pass. Done.**
-- Hero arrival: the words rise, the Jeep drives in with motion blur, brakes and dips on its
-  suspension, its shadow spreads, then the sentence and buttons follow. Waits for the Jeep's
-  picture (1.2 s at most). Scroll depth: the words leave faster than the Jeep. Reduced motion:
+- Hero arrival: the words rise, then a side-on Jeep drives in. It is built from three pictures
+  cut from one render (`assets/images/hero/`: body and two wheels), so the wheels turn by exactly
+  the distance travelled (they roll, not slide), the body bounces on its suspension, dips its
+  nose under braking and rebounds, and sand kicks up behind the tyres (`HeroCar.tsx`). Then the
+  sentence and buttons follow. Waits for the pictures (1.5 s at most).
+  When the client's photos arrive, the same cut (body plus wheels) can be made from a side-on
+  photo of their Jeep. Scroll depth: the words leave faster than the Jeep. Reduced motion:
   everything simply in place.
 - A pale sea band behind the Jeep so it stands somewhere; the four pick-up points as shortcuts
   that filter the fleet.
