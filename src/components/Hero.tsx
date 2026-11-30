@@ -12,9 +12,8 @@ import './Hero.css'
   points as shortcuts, and Reserve.
 
   The arrival, once per visit: the two lines rise, then the Jeep drives in
-  from the right with its wheels turning and sand kicking up, brakes, dips on
-  its suspension and settles while its shadow spreads under it; the sentence
-  and buttons follow. The drive itself is in HeroCar.tsx. It waits for the
+  front first from far away on the right, kicking up dust, brakes, dips on its
+  suspension and settles; the sentence and buttons follow. The drive itself is in HeroCar.tsx. It waits for the
   Jeep's pictures (1.5 s at most) so the car never drives in empty.
 
   On scroll the words leave faster than the Jeep, which gives the screen depth.
@@ -48,7 +47,6 @@ export function Hero() {
           <span className="visually-hidden"> Jeep rentals</span>
         </h1>
         <div className="hero__jeep">
-          <span className="hero__ground" aria-hidden="true" />
           <HeroCar start={arrive === 'go'} onLoad={go} />
         </div>
         <div className="hero__foot">

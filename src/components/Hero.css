@@ -51,7 +51,7 @@
   position: relative;
   z-index: 2;
   /* pulled up so the roof runs into the foot of the second line */
-  margin-top: calc(var(--hero-size) * -0.85);
+  margin-top: calc(var(--hero-size) * -0.55);
   margin-inline: calc(var(--gutter) * -0.5);
   pointer-events: none;
   translate: 0 calc(var(--p) * -7vh);
@@ -64,37 +64,24 @@
   z-index: -1;
   left: -100vw;
   right: -100vw;
-  top: 50%;
-  height: 38%;
+  top: 62%; /* the horizon: the Jeep's vanishing point lies on it (HeroCar.tsx) */
+  height: 30%;
   border-top: 1px solid #cfe3e6;
   background: linear-gradient(180deg, #e3eff1 0%, #eef6f7 45%, var(--salt) 100%);
 }
-/* the car: a body and two wheels laid over it, placed from the render's geometry */
+/* the car (the drive is in HeroCar.tsx) */
 .car {
   position: relative;
 }
 .car__body {
-  transform-origin: 74% 64%; /* the rear axle, so braking dips the nose */
+  position: relative;
+  z-index: 1; /* above its own shadow */
+  transform-origin: 80% 70%; /* the rear axle, so braking dips the nose */
 }
-.car__body img,
-.car__wheel img {
+.car__body img {
   display: block;
   width: 100%;
   height: auto;
-}
-.car__wheel {
-  position: absolute;
-  width: 16.333%;
-  aspect-ratio: 1;
-  transform-origin: 50% 50%;
-}
-.car__wheel--front {
-  left: 18.042%;
-  top: 51.4%;
-}
-.car__wheel--rear {
-  left: 65.5%;
-  top: 51.333%;
 }
 /* sand kicked up by the tyres (made by HeroCar.tsx while it drives) */
 .car__dust {
@@ -109,10 +96,11 @@
 /* the ground shadow that spreads as the car comes to rest */
 .hero__ground {
   position: absolute;
-  left: 12%;
-  right: 6%;
-  bottom: 19%;
-  height: 9%;
+  z-index: 0;
+  left: 14%;
+  right: 8%;
+  bottom: 9%;
+  height: 11%;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(14, 25, 79, 0.2), rgba(14, 25, 79, 0.07) 60%, transparent);
   filter: blur(6px);
@@ -195,8 +183,7 @@
 .hero[data-arrive='wait'] .hero__foot {
   opacity: 0;
 }
-.hero[data-arrive='wait'] .car,
-.hero[data-arrive='wait'] .hero__ground {
+.hero[data-arrive='wait'] .car {
   opacity: 0;
 }
 
@@ -213,18 +200,8 @@
   }
 }
 
-.hero[data-arrive='go'] .hero__ground {
-  animation: hero-ground 0.9s var(--ease-out) 1.35s both;
-}
-@keyframes hero-ground {
-  from {
-    opacity: 0;
-    transform: scaleX(0.35);
-  }
-}
-
 .hero[data-arrive='go'] .hero__foot {
-  animation: hero-foot 0.8s var(--ease-out) 1.55s both;
+  animation: hero-foot 0.8s var(--ease-out) 2s both;
 }
 @keyframes hero-foot {
   from {
@@ -239,7 +216,6 @@
     translate: none;
   }
   .hero .hero__line,
-  .hero .hero__ground,
   .hero .hero__foot {
     animation: none !important;
     opacity: 1;
