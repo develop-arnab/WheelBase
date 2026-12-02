@@ -1,194 +1,114 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react'
-import { FAMILY, fleet, photosOf, roofs, SPECS, titleOf, yearSpan, type Roof, type Vehicle } from '../data/fleet'
-import { baseById, bases } from '../data/places'
-import { useBooking } from '../lib/booking'
-import { Icon, type IconName } from './Icon'
-import { Picture } from './Picture'
+import { useState } from 'react'
+import { bookingHref, bookingTarget, site } from '../config/site'
+import { fleet, makes, type Make, type Vehicle } from '../data/fleet'
+import { Icon } from './Icon'
+import { VehiclePhoto } from './VehiclePhoto'
 import './Fleet.css'
 
-/** The specs every card and the reserve panel show. The roof is in each card's subtitle. */
-export function specsOf(): { icon: IconName; label: string }[] {
-  return [
-    { icon: 'axle', label: SPECS.drive },
-    { icon: 'gauge', label: SPECS.transmission },
-    { icon: 'people', label: `${SPECS.seats} seats` },
-  ]
-}
-
-const ROOFS = Object.keys(roofs) as Roof[]
+/*
+  The fleet, laid out as in the client's reference: a big title, filters
+  with counts, then one card per vehicle with its photo, a short line about
+  it, three specs and Reserve now.
+*/
+const MAKES = (Object.keys(makes) as Make[]).filter((m) => fleet.some((v) => v.make === m))
 
 export function Fleet() {
-  const { search, setSearch, reserve } = useBooking()
-  const [roof, setRoof] = useState<Roof | null>(null)
-
-  const list = useMemo(() => fleet.filter((v) => (!search.location || v.base === search.location) && (!roof || v.roof === roof)), [search.location, roof])
-  const filtered = Boolean(search.location || roof)
-  const track = useRef<HTMLUListElement>(null)
-  const listKey = `${search.location}|${roof}`
-  const at = useCarousel(track, list.length, listKey)
-  const where = search.location ? baseById(search.location).name : null
+  const [make, setMake] = useState<Make | null>(null)
+  const list = make ? fleet.filter((v) => v.make === make) : fleet
 
   return (
-    <section className="sect sect--paper fleet" id="fleet" aria-labelledby="fleet-title">
-      <div className="wrap">
-        <header className="shead shead--split">
-          <h2 className="shead__title" id="fleet-title">
-            Choose your Jeep
-          </h2>
-          <p className="shead__lede">
-            Every one is a {yearSpan()} {FAMILY} with premium leather and low miles, waiting at one of {bases.length} pick-up points.
-          </p>
-        </header>
-
-        <div className="filters">
-          <div className="pills" role="group" aria-label="Pick-up location">
-            <Pill on={!search.location} onClick={() => setSearch({ location: null })} count={fleet.length}>
-              All locations
-            </Pill>
-            {bases.map((b) => (
-              <Pill key={b.id} on={search.location === b.id} onClick={() => setSearch({ location: b.id })} count={fleet.filter((v) => v.base === b.id).length}>
-                {b.short}
-              </Pill>
-            ))}
-          </div>
-          <div className="pills pills--quiet" role="group" aria-label="Roof">
-            <Pill on={!roof} onClick={() => setRoof(null)}>
-              Any roof
-            </Pill>
-            {ROOFS.map((r) => (
-              <Pill key={r} on={roof === r} onClick={() => setRoof(r)}>
-                {roofs[r].name}
-              </Pill>
-            ))}
-          </div>
+    <section className="fleet" id="fleet" aria-labelledby="fleet-title">
+      {/* title band: the reference's plain title, set over a pale beach photo */}
+      <header className="fleet__head">
+        <VehiclePhoto id="banner-beach" className="fleet__bg" sizes="100vw" priority />
+        <div className="fleet__headtext wrap">
+          <h1 className="fleet__title" id="fleet-title">
+            {site.title}
+          </h1>
+          <p className="fleet__lede">{site.lede}</p>
         </div>
+      </header>
 
-        <p className="fleet__status" aria-live="polite">
-          <span>
-            {list.length} {list.length === 1 ? 'Jeep' : 'Jeeps'}
-            {where ? ` in ${where}` : ''}
-          </span>
-          {filtered && (
-            <button
-              type="button"
-              className="fleet__clear"
-              onClick={() => {
-                setSearch({ location: null })
-                setRoof(null)
-              }}
-            >
-              Clear filters
-            </button>
-          )}
+      <ul className="perks wrap" aria-label="Why rent with us">
+        {site.perks.map((p) => (
+          <li key={p.title} className="perk">
+            <span className="perk__icon" aria-hidden="true">
+              <Icon name={p.icon} size={20} />
+            </span>
+            <span>
+              <strong>{p.title}</strong>
+              {p.body}
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <div className="fleet__bar wrap">
+        <div className="pills" role="group" aria-label="Filter by make">
+          <Pill on={!make} count={fleet.length} onClick={() => setMake(null)}>
+            All vehicles
+          </Pill>
+          {MAKES.map((m) => (
+            <Pill key={m} on={make === m} count={fleet.filter((v) => v.make === m).length} onClick={() => setMake(m)}>
+              {makes[m]}
+            </Pill>
+          ))}
+        </div>
+        <p className="fleet__count" aria-live="polite">
+          Showing <strong>{list.length}</strong> {list.length === 1 ? 'vehicle' : 'vehicles'}
         </p>
-
-        {list.length ? (
-          <>
-            <ul className="fleet__grid" key={listKey} ref={track}>
-              {list.map((v) => (
-                <Card key={v.id} v={v} onReserve={() => reserve(v.id)} />
-              ))}
-            </ul>
-            {/* phones: where you are in the swipeable row */}
-            {list.length > 1 && (
-              <div className="fleet__pager" aria-hidden="true">
-                <span className="fleet__track">
-                  <span style={{ '--at': at, '--n': list.length } as CSSProperties} />
-                </span>
-                <span className="fleet__count">
-                  {at + 1} of {list.length}
-                </span>
-              </div>
-            )}
-          </>
-        ) : (
-          <div className="fleet__empty">
-            <p className="h3">No Jeeps match those filters.</p>
-            <button type="button" className="btn btn--ghost" onClick={() => setRoof(null)}>
-              Show every roof
-            </button>
-          </div>
-        )}
       </div>
+
+      <ul className="fleet__grid wrap">
+        {list.map((v, i) => (
+          <Card key={v.id} v={v} priority={i < 2} />
+        ))}
+      </ul>
     </section>
   )
 }
 
-function Pill({ on, onClick, count, children }: { on: boolean; onClick: () => void; count?: number; children: ReactNode }) {
+function Pill({ on, count, onClick, children }: { on: boolean; count: number; onClick: () => void; children: string }) {
   return (
     <button type="button" className="pill" aria-pressed={on} onClick={onClick}>
       {children}
-      {count !== undefined && <span className="pill__count">{count}</span>}
+      <span className="pill__count">{count}</span>
     </button>
   )
 }
 
-function Card({ v, onReserve }: { v: Vehicle; onReserve: () => void }) {
-  const base = baseById(v.base)
-  const title = titleOf(v)
+function Card({ v, priority }: { v: Vehicle; priority: boolean }) {
   return (
     <li className="vcard">
-      <button type="button" className="vcard__media" onClick={onReserve} aria-label={`Reserve the ${title}`} tabIndex={-1}>
-        <Picture name={photosOf(v)[0]} alt="" sizes="(min-width: 1100px) 30vw, (min-width: 700px) 45vw, 100vw" />
-        <span className="vcard__where">
-          <Icon name="pin" size={14} />
-          {base.short}
-        </span>
-      </button>
+      <div className="vcard__media">
+        <VehiclePhoto id={v.photo} className="vcard__photo" sizes="(min-width: 1200px) 300px, (min-width: 700px) 46vw, 92vw" priority={priority} />
+        <span className="vcard__make">{makes[v.make]}</span>
+      </div>
       <div className="vcard__body">
-        <div className="vcard__head">
-          <h3 className="vcard__name">{title}</h3>
-          <p className="vcard__model">
-            {v.year}, {roofs[v.roof].name.toLowerCase()}
-          </p>
-        </div>
+        <h2 className="vcard__name">{v.name}</h2>
+        <p className="vcard__kind">{v.kind}</p>
+        <p className="vcard__blurb">{v.blurb}</p>
+        <ul className="vcard__highlights" aria-label="Highlights">
+          {v.highlights.map((h) => (
+            <li key={h}>
+              <Icon name="check" size={15} />
+              {h}
+            </li>
+          ))}
+        </ul>
         <ul className="vcard__specs" aria-label="Specifications">
-          {specsOf().map((s) => (
-            <li key={s.label}>
-              <Icon name={s.icon} size={15} />
+          {v.specs.map((s) => (
+            <li key={s.icon}>
+              <Icon name={s.icon} size={16} />
               {s.label}
             </li>
           ))}
         </ul>
-        <div className="vcard__foot">
-          <button type="button" className="btn btn--book vcard__reserve" onClick={onReserve} aria-label={`Reserve the ${title}`}>
-            Reserve
-            <Icon name="arrowRight" size={17} />
-          </button>
-        </div>
+        <a className="btn btn--gold vcard__reserve" href={bookingHref(v)} {...bookingTarget()} aria-label={`Reserve now: ${v.name}`}>
+          Reserve now
+          <Icon name="arrowRight" size={16} />
+        </a>
       </div>
     </li>
   )
-}
-
-/*
-  Phones show the fleet as a row you swipe (see Fleet.css). This reports
-  which card is at the start of the row, for the pager under it.
-*/
-/** `listKey` changes whenever the filters swap the list for a new one */
-function useCarousel(ref: RefObject<HTMLUListElement | null>, count: number, listKey: string) {
-  const [at, setAt] = useState(0)
-  useEffect(() => {
-    setAt(0)
-    const el = ref.current
-    if (!el) return
-    el.scrollLeft = 0
-    let raf = 0
-    const on = () => {
-      if (raf) return
-      raf = requestAnimationFrame(() => {
-        raf = 0
-        const first = el.firstElementChild as HTMLElement | null
-        if (!first) return
-        const step = first.offsetWidth + parseFloat(getComputedStyle(el).columnGap || '0')
-        setAt(Math.min(count - 1, Math.max(0, Math.round(el.scrollLeft / step))))
-      })
-    }
-    el.addEventListener('scroll', on, { passive: true })
-    return () => {
-      el.removeEventListener('scroll', on)
-      cancelAnimationFrame(raf)
-    }
-  }, [ref, count, listKey])
-  return at
 }

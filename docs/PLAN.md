@@ -1,130 +1,64 @@
 # Compass Pointe Rentals: website plan
 
-## The brief
+## The brief (client, Dec 2026)
 
-From the client: "Really this should just be a landing page with pictures of our vehicles,
-quick marketing language about the vehicles and then a reserve button. Once they click the
-reserve button it will take them to the backend services we have (Wheelbase)." The reference
-was exoticsbylegacy.com/fleet, "but white". Mobile matters most: the client reviews on a phone.
+"This isn't quite what we are looking for. In addition he apparently made a change to a new
+booking engine instead of Wheelbase. These aren't just Jeeps. There are four vehicles total:
+2 Wranglers (Jeep Wrangler Rubicons), an INEOS Grenadier and a Land Rover Defender 130. Will get
+you photos but we want it to look like the example we sent you. No animation or anything."
 
-Our aim on top of that: a page that looks expensive and calm, with one memorable moment, and
-gets people to Reserve in as few taps as possible.
+Earlier: a landing page with pictures of the vehicles, quick marketing language about them and a
+Reserve button into the booking engine; "like exoticsbylegacy.com/fleet, but white".
 
-## Design direction
+## What the page is now
 
-**What it's about:** brand-new Rubicons for a summer on the Cape and the islands. Compass Pointe
-navy, Nantucket red, sand, sea glass and ferry docks drive the look, not a generic
-"exotic rentals" style.
+The reference's fleet page in a light theme, with more on it than the reference has:
 
-**Palette** (`src/styles/tokens.css`)
+- Header: the Compass Pointe logo, uppercase links (Fleet, Locations, How it works, Contact),
+  the phone once supplied, gold Book now. Phones: logo, Book now, menu.
+- Title band: OUR FLEET (Orbitron, as in the reference) and one line on what and where, over a
+  pale beach photo washed with white.
+- Perks bar overlapping the foot of the band: four pick-up points, delivery available, daily /
+  extended / seasonal rentals, premium 4x4s only (all claims from the client's own site).
+- Filters by make with counts, and "Showing N vehicles".
+- One card per vehicle: 4:3 photo with a make badge, name, type line in gold, a one-sentence
+  blurb, three highlights true of every vehicle of the model, three specs, full-width Reserve
+  now. 4 columns on wide screens, 2 on tablets, 1 on phones.
+- Locations: the four pick-up points.
+- How it works: three numbered steps.
+- Closing band: "Ready for the Cape and Islands?" and Book now, over a Cape cottage by the sea.
+- Footer: the badge logo, about line, contact, the fleet, the locations.
+- No animation of any kind.
 
-| Name | Hex | Use |
-|---|---|---|
-| Salt | `#FFFFFF` | Page |
-| Fog | `#F4F6F8` | Alternate bands, quiet fills |
-| Compass navy | `#0E194F` | Headlines and text (from the logo) |
-| Harbor slate | `#5B6B82` | Secondary text |
-| Dune | `#E8DFCB` | The locations band only |
-| Sea glass | `#CFE3E6` | Water on the pick-up map |
-| Nantucket red | `#B8322A` | Reserve buttons only |
+Colours: white page and cards, hairline borders, Compass navy (from the logo) for text, gold
+`#C9A86A` for the buttons and active filter, darker gold for text on white; one navy band at the
+end. Fonts: Orbitron for titles, Inter for the rest, as in the reference.
 
-**Type:** one family, Archivo. Full width (125%) and weight 800 for display, normal width for
-reading at 17px.
+## Removed in this round
 
-**The one big moment:** the hero. "Cape & Islands" as large as the screen allows, with a Rubicon
-parked in front of the lower line. On load the words rise line by line, the Jeep drives in from
-the right, settles with a small suspension dip and its shadow grows, in under 1.5 seconds and
-only once. On scroll the words move faster than the Jeep. Everything else stays calm.
-
-**Rules we hold to**
-- Red means Reserve. Nothing else is red.
-- No fade-up on every section, no count-up numbers, no decorative labels above headings.
-- Motion answers an action (opening a vehicle, swapping a colour), except the hero arrival.
-- Every effect has a still version for people who ask for reduced motion.
-- Nothing on the page is invented: no prices, reviews or policies until the client gives them.
-
-## Page structure (mobile first)
-
-1. **Header:** logo, three links, red Reserve. Clear over the hero, white once you scroll.
-2. **Hero:** the moment above.
-3. **The fleet:** (phones: a swipeable row) photo cards (model, pick-up point, Reserve). Tapping a card opens a full-screen
-   sheet: the photo morphs from the card into the sheet, a swipeable gallery, Reserve.
-   If the fleet turns out to be one model in a few colours, this becomes a showroom instead:
-   one big Jeep with colour swatches, the photo swapping with a wipe in the paint colour.
-4. **Inside the Rubicon:** power sky roof, premium leather, brand-new and low miles, Rubicon 4x4.
-   A photo gallery once the client's interior and roof-open photos arrive.
-5. **Where to pick up:** a simple coastline drawing of the four places; the ferry route draws in
-   once, pins open on tap.
-6. **How booking works:** three steps (a real sequence, so numbered).
-7. **FAQ**, closing band, footer.
-
-## Phases
-
-**1. Clean foundation. Done.**
-- Removed the WebGL renderer, the 2 MB model, the beach scene, `lottie-web`, the old preview
-  build and the Firebase config (we deploy on Amplify).
-- Removed every invented name, day rate, tagline and booking from the fleet and the reserve
-  panel. The reserve panel now says the price comes at checkout.
-- New colour, type, spacing, radius and motion tokens; a 12/4-column grid.
-- Image pipeline: `tools/images.py` writes AVIF and WebP at several widths with a blurred
-  preview; `<Picture>` serves the right one. Phones now get a ~19 KB hero image instead of 84 KB.
-- Static version of the new hero.
-- Removed the per-section fade-ins and the count-up stats strip.
-- Fixed the Wheelbase hosted-store link (it lacked `store_type=auto`, so it would have shown RVs,
-  and passed parameters Wheelbase doesn't read).
-
-**2. Header and hero, plus a phone pass. Done.**
-- Hero arrival: the words rise, then the Jeep drives in front first from far away: it appears
-  small and hazy on the horizon to the right and comes towards us along its own heading, in
-  true perspective (size and position follow 1 / distance on a braking curve, so it creeps while
-  far and rushes in as it nears), its shadow travelling with it. The two near wheels turn:
-  each was fitted (ellipse fit on its rim), flattened into a circle (`assets/images/hero/`) and
-  laid back over the render squashed into the same ellipse, so it spins in perspective, blurred
-  while fast, slowing to a stop with the car. It brakes with a nose dip and
-  rebound, dust lifts from the near wheels, then the sentence and buttons follow
-  (`HeroCar.tsx`). The sea band's top edge is the horizon the car comes from. Scroll depth: the words leave faster than the Jeep. Reduced motion:
-  everything simply in place.
-- A pale sea band behind the Jeep so it stands somewhere; the four pick-up points as shortcuts
-  that filter the fleet.
-- Phones: full-screen menu (it was squashed into the header by the header's blur) with
-  pick-up shortcuts; header Reserve moved to a bar at the bottom of the screen that appears once
-  the hero is gone and steps aside wherever the page has its own Reserve in view; the fleet is a
-  swipeable row with a pager instead of eleven stacked cards (page height 10,250 → 6,050 px);
-  one-line specs; no clipped numerals in How it works; smaller footer badge; safe-area insets,
-  no tap flash, no double-tap delay.
-- New "Inside the Rubicon" section with four features, all from the client's own claims or true
-  of every Rubicon.
-
-**3. Fleet and vehicle sheet (about 2 days).** Card redesign, the card-to-sheet morph (View
-Transitions API with a plain fallback), the gallery, swipe on phones. Showroom variant if the
-fleet is one model.
-
-**4. Supporting sections (1–2 days).** Inside the Rubicon, the pick-up map, How it works, FAQ,
-closing band and footer.
-
-**5. Reserve handoff (about 1 day).** A full-screen Wheelbase sheet in the brand colours:
-`<listing-details>` per vehicle once rental IDs exist, else `<wheelbase-store store-type="auto">`.
-Let Wheelbase own dates (its store reads `wb_from`/`wb_to`; `<listing-details>` takes no dates).
-Until the dealer ID arrives, a clean "Request this Jeep" fallback.
-
-**6. Polish and client preview (about 1 day).** Performance (hero image under ~200 KB, fast first
-paint on a 4G phone), keyboard focus, contrast, iOS Safari, then an Amplify preview link.
+The animated hero (the Jeep driving in), Inside the Rubicon, How it works, FAQ, the closing band,
+the phone Reserve bar, the Wheelbase reserve panel and date picker, and the 3D renders. All are in
+git history.
 
 ## Needed from the client
 
-- Vehicle photos: front three-quarter, side profile, interior, roof open, and at least one at
-  the beach or a dock.
-- The fleet list: how many Jeeps, which colours, 2-door or 4-door, which pick-up point each.
-- Phone, email, and the FAQ policies (minimum age, deposit, insurance, cancellation, ferries,
-  beach driving).
-- Wheelbase dealer ID and each vehicle's rental ID.
-- Whether "Premium Jeep Rentals" (the current site's name) is retired in favour of
-  Compass Pointe Rentals.
+- **The new booking engine**: its name and the booking page link (and whether it can open a
+  given vehicle, e.g. `?vehicle=` or one link per vehicle).
+- **Photos** of the four vehicles (they said they will send them).
+- Phone number and email for the header and footer.
+- Wrangler details: 2-door (4 seats) or 4-door (5 seats), automatic or manual.
+- Daily rates, if they want them on the cards as in the reference.
+- Which pick-up point each vehicle is at, if that differs.
 
-## Wheelbase notes
+## Stand-ins until then
 
-- Widget docs: https://docs.wheelbasepro.com/docs
-- There is no data API in the widget docs: listings, prices and availability live inside the
-  widget. Either keep our own cards and maintain `fleet.ts` with each `wheelbaseId`, or render the
-  fleet with `<wheelbase-rentals-list>` (always in sync, less control over the design).
-- The hosted store (`widget.wheelbasepro.com/?dealer_id=…`) can't open one particular vehicle.
+- Stock photos (Unsplash and Pexels licences, free for commercial use). The Defender photo is a
+  110; stock photos of the 130 are rare. The white Jeep photo shows a non-US number plate.
+- The page states only what is true of every vehicle of each model (seats, 4x4, automatic), plus
+  the client's own claims; the two Wrangler items above are marked CONFIRM in `src/data/fleet.ts`.
+
+## Next
+
+1. Plug in the booking link as soon as the client names the engine.
+2. Swap in the client's photos.
+3. Deploy to AWS Amplify from the GitHub repo for the client to review on a phone.

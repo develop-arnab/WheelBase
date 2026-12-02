@@ -1,63 +1,50 @@
 # Compass Pointe Rentals
 
-The landing page for Compass Pointe Rentals (DWPT LLC): Jeep Wrangler Rubicon rentals in Boston,
-Cape Cod, Nantucket and Martha's Vineyard. React 19, TypeScript, Vite and plain CSS. Booking
-is handed to Wheelbase.
-
-The design direction and the phases are in [`docs/PLAN.md`](docs/PLAN.md).
+The fleet page for Compass Pointe Rentals (DWPT LLC): a Jeep Wrangler Rubicon pair, an INEOS
+Grenadier and a Land Rover Defender 130, for Boston, Cape Cod, Nantucket and Martha's Vineyard.
+Laid out after the client's reference (exoticsbylegacy.com/fleet), in a light theme, with no
+animation. React 19, TypeScript, Vite and plain CSS.
 
 ## Run it
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
+npm run dev        # http://localhost:5173  (add -- --host to open it on your phone)
 npm run build      # type-checks, then builds to dist/
 ```
 
-## Turn on live booking
+## Booking
 
-Copy `.env.example` to `.env.local` and set `VITE_WHEELBASE_DEALER_ID`. Reserve then opens the
-live Wheelbase store inside the reserve panel, themed with the site's colours
-(`src/config/site.ts`). Add each vehicle's Wheelbase rental ID as `wheelbaseId` in
-`src/data/fleet.ts` and Reserve opens that exact Jeep instead.
+The client has moved off Wheelbase to a new booking engine. Put its booking page in
+`.env.local` as `VITE_BOOKING_URL` (see `.env.example`) or in `src/config/site.ts`.
+"Book now" opens it; each "Reserve now" opens it with `?vehicle=<id>` added, or a vehicle's own
+`bookingUrl` from `src/data/fleet.ts`. Until it is set, both lead to the contact details.
 
-## Pictures
+## Photos
 
-Source pictures go in `assets/images/` (any folder structure). Then:
+Stand-in stock photos (free for commercial use; sources in `assets/images/CREDITS.md`) until the
+client's arrive. They load from Unsplash and Pexels until you download them:
 
 ```bash
-python3 tools/images.py       # needs Pillow 11.2+: pip install --upgrade pillow
+node tools/fetch-photos.mjs   # saves them to assets/images/fleet/
+python3 tools/images.py       # makes AVIF/WebP copies in public/img/ (needs Pillow 11.2+)
 ```
 
-It writes resized AVIF and WebP copies to `public/img/` and lists each picture, with a small
-blurred preview, in `src/data/images.json`. Pages use them by name through `<Picture>`
-(`src/components/Picture.tsx`), e.g. `<Picture name="fleet/red-sky-card" … />`. Phone photos
-are turned upright and their location data is removed.
-
-The pictures there now are studio renders of a 3D model, standing in until the client's photos
-arrive.
+After that the site serves its own copies. For the client's photos: put them in
+`assets/images/fleet/`, run `tools/images.py`, and point `local` in `src/data/photos.json` at
+them. `focus` and `zoom` there frame each photo in its card.
 
 ## Where things are
 
 ```
-src/
-  styles/tokens.css        colours, type scale, spacing, radii, motion (start here)
-  styles/base.css          resets, type roles, grid, buttons
-  styles/sections.css      the shared section and heading system
-  components/Hero.tsx      first screen
-  components/HeroCar.tsx   the Jeep that drives into the hero
-  components/Fleet.tsx     the fleet grid and its filters
-  components/Reserve.tsx   the reserve panel and the Wheelbase handoff
-  components/Rubicon.tsx   Inside the Rubicon
-  components/Info.tsx      how it works, FAQ, closing band
-  components/MobileBar.tsx phones: the Reserve bar at the bottom of the screen
-  components/Picture.tsx   every image on the site
-  config/site.ts           brand, navigation, contact details, Wheelbase settings
-  data/fleet.ts            the fleet (stand-in until the client's list arrives)
-  data/places.ts           the four pick-up points
-  lib/booking.tsx          search and reservation state, Wheelbase URLs
-  lib/wheelbase.ts         loads the Wheelbase widget script
-assets/images/             source pictures
-public/img/                generated pictures (don't edit by hand)
-tools/images.py            the picture pipeline
+src/config/site.ts          brand, nav, contact details, booking link
+src/data/fleet.ts           the four vehicles: name, line, blurb, specs
+src/data/photos.json        every photo (vehicles and backgrounds) and how it is framed
+src/components/Fleet.tsx    title band, perks, filters and the vehicle cards
+src/components/Sections.tsx Locations, How it works, the closing band
+src/components/Header.tsx   header and phone menu
+src/components/Footer.tsx   footer (contact details appear once filled in)
+src/styles/tokens.css       colours, fonts, sizes
+tools/fetch-photos.mjs      downloads the stock photos
+tools/images.py             responsive copies of anything in assets/images/
 ```

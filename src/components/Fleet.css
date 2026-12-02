@@ -1,344 +1,333 @@
-/* ---------- filters ---------- */
-.filters {
+/*
+  The fleet page, after the reference, in light: centred title block, a row
+  of filter pills with counts, then a grid of cards. 4 columns on wide
+  screens, 2 on tablets, 1 on phones.
+*/
+.fleet {
+  padding-bottom: clamp(3.5rem, 8vw, 6rem);
+}
+
+/* ---------- Title band ----------
+   The reference's centred title, set over a pale photo of a beach and dune
+   grass, washed with white so the navy type reads cleanly. */
+.fleet__head {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+.fleet__bg,
+.fleet__bg img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fleet__head::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.82) 60%, rgba(255, 255, 255, 0.95) 100%);
+}
+.fleet__headtext {
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  padding-block: clamp(3.5rem, 8vw, 6rem) clamp(5rem, 9vw, 7rem);
+  text-align: center;
+}
+.fleet__title {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.fleet__lede {
+  max-width: 34em;
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.175rem);
+  font-weight: 500;
+  color: var(--ink-2);
+  text-wrap: balance;
+}
+
+/* ---------- Perks: a white bar that overlaps the foot of the title band ---------- */
+.perks {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: clamp(-3.5rem, -5vw, -2.5rem);
+  margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    var(--shadow-card);
+}
+.perk {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  padding: 1.25rem 1.25rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+.perk + .perk {
+  border-left: 1px solid var(--line);
+}
+.perk strong {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+.perk__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  color: var(--gold-ink);
+  background: var(--gold-soft);
+}
+
+/* ---------- Filters ---------- */
+.fleet__bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  padding-bottom: 1.25rem;
+  gap: 1rem 2rem;
+  padding-bottom: 1.5rem;
+  margin-bottom: 1.75rem;
   border-bottom: 1px solid var(--line);
 }
 .pills {
   display: flex;
-  flex-wrap: wrap;
   gap: 0.5rem;
 }
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
   min-height: 2.6rem;
-  padding: 0 1.05rem;
-  border-radius: var(--r-pill);
-  font-size: 0.95rem;
+  padding: 0 0.9rem 0 1.1rem;
+  border-radius: var(--r-control);
+  font-size: 0.875rem;
   font-weight: 600;
+  white-space: nowrap;
   color: var(--ink-2);
-  background: var(--paper);
+  background: var(--soft);
   box-shadow: inset 0 0 0 1px var(--line);
-  transition:
-    background-color 0.25s,
-    color 0.25s,
-    box-shadow 0.25s,
-    transform 0.35s var(--ease-spring);
 }
 .pill:hover {
   color: var(--ink);
-  box-shadow: inset 0 0 0 1.5px var(--ink-3);
-}
-.pill:active {
-  transform: scale(0.96);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
 .pill[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--paper);
+  color: var(--ink);
+  background: var(--gold);
   box-shadow: none;
 }
 .pill__count {
-  min-width: 1.4rem;
-  padding: 0.05rem 0.4rem;
-  border-radius: var(--r-pill);
-  font-size: 0.78rem;
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.35rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
   font-weight: 700;
-  text-align: center;
-  background: var(--mist);
-  color: var(--ink-2);
-  transition: inherit;
+  color: var(--ink-3);
+  background: var(--page);
 }
 .pill[aria-pressed='true'] .pill__count {
-  background: color-mix(in srgb, var(--paper) 18%, transparent);
-  color: var(--paper);
-}
-.pills--quiet .pill {
-  min-height: 2.35rem;
-  font-size: 0.9rem;
-  background: transparent;
-}
-.pills--quiet .pill[aria-pressed='true'] {
-  background: var(--mist);
   color: var(--ink);
-  box-shadow: inset 0 0 0 1.5px var(--ink);
+  background: var(--gold-soft);
 }
-
-.fleet__status {
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  margin: 1.25rem 0 clamp(1.25rem, 2.5vw, 2rem);
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--ink-2);
-}
-.fleet__clear {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--hydrangea-ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* ---------- the grid ---------- */
-.fleet__grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-  gap: clamp(1rem, 2vw, 1.75rem);
-}
-.vcard {
-  display: grid;
-  grid-template-rows: auto 1fr;
-  overflow: hidden;
-  border-radius: var(--r-panel);
-  background: var(--paper);
-  box-shadow: inset 0 0 0 1px var(--line);
-  transition:
-    box-shadow 0.4s var(--ease-out),
-    translate 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.vcard:active {
-  translate: 0 -1px;
-}
-.vcard:hover {
-  translate: 0 -4px;
-  box-shadow:
-    inset 0 0 0 1px var(--ink-3),
-    var(--shadow-2);
-}
-/* the cutout sits on a quiet studio floor until the client's photos arrive (Phase 3) */
-.vcard__media {
-  position: relative;
-  display: block;
-  aspect-ratio: 16 / 10;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse 70% 30% at 50% 86%, #e4e8ee 0%, transparent 70%),
-    var(--fog);
-  cursor: pointer;
-}
-.vcard__media img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  transition: transform 0.8s var(--ease-out);
-}
-.vcard:hover .vcard__media img {
-  transform: scale(1.045);
-}
-.vcard__where {
-  position: absolute;
-  top: 0.85rem;
-  left: 0.85rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.3rem 0.65rem 0.3rem 0.5rem;
-  border-radius: var(--r-pill);
-  font-size: 0.8rem;
-  font-weight: 650;
-  color: var(--ink);
-  background: color-mix(in srgb, var(--paper) 82%, transparent);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-}
-.vcard__body {
-  display: grid;
-  grid-template-rows: auto auto 1fr;
-  gap: 1rem;
-  padding: 1.25rem 1.35rem 1.35rem;
-}
-.vcard__head {
-  display: grid;
-  gap: 0.25rem;
-}
-.vcard__name {
-  font-size: 1.45rem;
-  font-weight: 800;
-  font-stretch: 114%;
-  letter-spacing: -0.02em;
-  line-height: 1.05;
-}
-.vcard__model {
+.fleet__count {
   font-size: 0.9rem;
   color: var(--ink-3);
 }
+.fleet__count strong {
+  color: var(--ink);
+}
+
+/* ---------- Cards ---------- */
+.fleet__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+.vcard {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--r-card);
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    var(--shadow-card);
+}
+.vcard__media {
+  position: relative;
+}
+/* the make, as a small badge on the photo (the reference's "Featured" spot) */
+.vcard__make {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 6px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 3px rgba(14, 25, 79, 0.15);
+}
+.vcard__photo {
+  display: block;
+  overflow: hidden; /* keeps a zoomed photo inside its frame */
+  aspect-ratio: 4 / 3;
+  background: var(--soft);
+}
+.vcard__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.vcard__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.15rem 1.25rem 1.25rem;
+}
+.vcard__name {
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--ink);
+}
+.vcard__kind {
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: var(--gold-ink);
+}
+.vcard__blurb {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.vcard__highlights {
+  display: grid;
+  gap: 0.4rem;
+  padding-top: 0.2rem;
+}
+.vcard__highlights li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+.vcard__highlights svg {
+  flex: none;
+  margin-top: 0.1rem;
+  color: var(--gold-ink);
+}
 .vcard__specs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-block: 0.9rem;
+  border-block: 1px solid var(--line);
 }
 .vcard__specs li {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.3rem 0.6rem;
-  border-radius: var(--r-small);
-  font-size: 0.82rem;
-  font-weight: 600;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--ink-2);
-  background: var(--fog);
+  white-space: nowrap;
 }
 .vcard__specs svg {
   color: var(--ink-3);
 }
-.vcard__foot {
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  gap: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--mist);
-}
-.vcard:hover .vcard__reserve svg {
-  transform: translateX(3px);
-}
 .vcard__reserve {
-  flex: none;
-  min-height: 2.75rem;
-  padding-inline: 1.2rem;
+  width: 100%;
+  min-height: 2.9rem;
+  margin-top: 0.4rem;
 }
 
-.fleet__empty {
-  display: grid;
-  justify-items: start;
-  gap: 1rem;
-  padding: 3rem 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .vcard:hover {
-    translate: none;
+/* ---------- Narrower screens ---------- */
+@media (max-width: 1199px) {
+  .fleet__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .vcard:hover .vcard__media img {
-    transform: none;
+  .perks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .perk:nth-child(3) {
+    border-left: 0;
+  }
+  .perk:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
   }
 }
-
-/* phones: filters scroll sideways instead of wrapping into a wall of pills */
-@media (max-width: 720px) {
-  .filters {
-    display: grid;
+@media (max-width: 699px) {
+  /* phones: the perks shrink to icon + title, two to a row, so the
+     vehicles stay close to the first screen */
+  .perk {
+    align-items: center;
     gap: 0.6rem;
+    padding: 0.85rem 0.9rem;
+    font-size: 0;
+  }
+  .perk strong {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+  .perk__icon {
+    width: 2rem;
+    height: 2rem;
+  }
+  .perk__icon svg {
+    width: 16px;
+    height: 16px;
+  }
+  .fleet__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .fleet__bar {
+    gap: 0.9rem;
+    padding-bottom: 1.1rem;
+    margin-bottom: 1.25rem;
+  }
+  /* the pills scroll sideways in one row, as in the reference */
+  .pills {
+    width: calc(100% + 2 * var(--gutter));
     margin-inline: calc(-1 * var(--gutter));
     padding-inline: var(--gutter);
-  }
-  .pills {
-    flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
-    margin-inline: calc(-1 * var(--gutter));
-    padding: 0.15rem var(--gutter);
-    scroll-padding-inline: var(--gutter);
   }
   .pills::-webkit-scrollbar {
     display: none;
-  }
-  .pill {
-    flex: none;
-  }
-  .vcard__body {
-    padding: 1.1rem 1.1rem 1.15rem;
-  }
-}
-
-/* ---------- pager (phones only) ---------- */
-.fleet__pager {
-  display: none;
-}
-
-/*
-  Phones: the fleet is a row you swipe, one card and a peek of the next,
-  instead of eleven cards stacked into a very long page. The roof filter
-  goes (the subtitle on each card says the roof), and Reserve spans the card.
-*/
-@media (max-width: 720px) {
-  .pills--quiet {
-    display: none;
-  }
-  .filters {
-    padding-bottom: var(--s-4);
-  }
-  .fleet__status {
-    margin: var(--s-4) 0 var(--s-4);
-  }
-  .fleet__grid {
-    display: flex;
-    gap: var(--s-3);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-    margin-inline: calc(-1 * var(--gutter));
-    padding: var(--s-1) var(--gutter) var(--s-4);
-    scroll-padding-inline: var(--gutter);
-  }
-  .fleet__grid::-webkit-scrollbar {
-    display: none;
-  }
-  .vcard {
-    flex: 0 0 84%;
-    scroll-snap-align: start;
-  }
-  .vcard:hover {
-    translate: none;
-  }
-  .vcard__body {
-    gap: var(--s-3);
-  }
-  .vcard__name {
-    font-size: 1.3rem;
-  }
-  /* specs read as one quiet line rather than a block of chips */
-  .vcard__specs {
-    flex-wrap: nowrap;
-    gap: var(--s-3);
-  }
-  .vcard__specs li {
-    padding: 0;
-    background: none;
-    white-space: nowrap;
-  }
-  .vcard__foot {
-    padding-top: var(--s-3);
-  }
-  .vcard__reserve {
-    width: 100%;
-    min-height: 3rem;
-  }
-
-  .fleet__pager {
-    display: flex;
-    align-items: center;
-    gap: var(--s-4);
-  }
-  .fleet__track {
-    position: relative;
-    flex: 1;
-    height: 3px;
-    border-radius: 3px;
-    background: var(--line);
-    overflow: hidden;
-  }
-  .fleet__track span {
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: calc(100% / var(--n));
-    border-radius: inherit;
-    background: var(--navy);
-    transform: translateX(calc(var(--at) * 100%));
-    transition: transform 0.35s var(--ease-out);
-  }
-  .fleet__count {
-    font-size: var(--step--1);
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    color: var(--slate);
   }
 }

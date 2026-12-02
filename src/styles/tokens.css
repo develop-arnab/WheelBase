@@ -1,110 +1,50 @@
 /*
   Design tokens: Compass Pointe Rentals.
 
-  A white, coastal page. Navy comes from the client's logo; dune and sea
-  glass are used sparingly, in the few places that talk about the coast;
-  Nantucket red is kept for Reserve and nothing else, so the eye always
-  finds the action.
+  The layout follows the client's reference (exoticsbylegacy.com/fleet) in a
+  light theme: white page, white cards with a hairline border, the logo's
+  navy for text, and a gold accent for prices and the booking buttons.
+  Orbitron for the big titles, Inter for everything else, as in the reference.
+  No animation.
 */
 :root {
-  /* ---------- Palette ---------- */
-  --salt: #ffffff; /* page */
-  --fog: #f4f6f8; /* alternate bands, quiet fills */
-  --navy: #0e194f; /* Compass navy, from the logo: headlines and text */
-  --slate: #5b6b82; /* Harbor slate: secondary text */
-  --dune: #e8dfcb; /* sand, locations band only */
-  --seaglass: #cfe3e6; /* water on the pick-up map */
-  --red: #b8322a; /* Nantucket red: Reserve only */
+  /* surfaces */
+  --page: #ffffff;
+  --soft: #f5f6f8; /* pills, image placeholders, footer */
+  --card: #ffffff;
+  --line: #e4e7ec;
+  --line-strong: #cfd4dc;
 
-  /* derived */
-  --navy-soft: #3a4566; /* body copy on white, a step lighter than headlines */
-  --line: #dde1e8; /* hairlines and input borders */
-  --line-strong: #c3c9d4;
-  --red-deep: #9a2821; /* Reserve, hover and pressed */
-  --focus: #2b4fd6; /* focus ring: must stand out from navy text */
+  /* text */
+  --ink: #0e194f; /* Compass navy, from the logo */
+  --ink-2: #3a4566;
+  --ink-3: #6b7489;
 
-  /* ---------- Legacy aliases ----------
-     Older section styles still use these names. Each section switches to
-     the palette names above when it is rebuilt; then these go. */
-  --paper: var(--salt);
-  --ink: var(--navy);
-  --ink-2: var(--navy-soft);
-  --ink-3: var(--slate);
-  --mist: #e9edf1;
-  --sea-1: #e3eff1;
-  --sea-2: var(--seaglass);
-  --sea-3: #a8cbd0;
-  --sand: var(--dune);
-  --sand-2: #d9ccb0;
-  --sand-3: #c4b38f;
-  --grass: #6c8b5a;
-  --hydrangea: var(--focus);
-  --hydrangea-ink: var(--navy);
-  --r-panel: var(--r-lg);
-  --r-small: var(--r-sm);
-  --font-chart: var(--font-sans);
+  /* accent */
+  --gold: #c9a86a; /* button fill, with navy text on it */
+  --gold-hover: #b8955a;
+  --gold-ink: #85652a; /* gold text on white (4.8:1) */
+  --gold-soft: #f6efe1; /* count badges on the active pill */
 
-  /* ---------- Type ----------
-     One family, Archivo, used across its width axis: full width and heavy
-     for display, normal width for reading. Sizes follow a classic scale
-     (14, 17, 21, 27, then display sizes that grow with the screen). */
-  --font-sans: 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --focus: #2b4fd6;
 
-  --step--1: 0.875rem; /* 14 */
-  --step-0: 1.0625rem; /* 17, body */
-  --step-1: clamp(1.1875rem, 1.12rem + 0.3vw, 1.3125rem); /* 19-21 */
-  --step-2: clamp(1.45rem, 1.3rem + 0.7vw, 1.6875rem); /* 23-27 */
-  --step-3: clamp(2.125rem, 1.6rem + 2.2vw, 3.5rem); /* 34-56, section titles */
-  --step-4: clamp(2.75rem, 1.8rem + 4.2vw, 5.5rem); /* 44-88 */
-  --step-hero: clamp(4.25rem, 0.5rem + 15.5vw, 15rem); /* the hero wordmark */
+  /* type */
+  --font-display: 'Orbitron', 'Eurostile', 'Arial Black', sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  --wdth-display: 125%; /* Archivo's widest */
-  --wdth-heading: 112%;
-  --wdth-text: 100%;
-
-  /* ---------- Space ----------
-     A 4px-based scale. Sections breathe; components stay tight. */
-  --s-1: 0.25rem;
-  --s-2: 0.5rem;
-  --s-3: 0.75rem;
-  --s-4: 1rem;
-  --s-5: 1.5rem;
-  --s-6: 2rem;
-  --s-7: 3rem;
-  --s-8: 4rem;
-  --s-9: 6rem;
-  --s-10: 8rem;
-
-  --gutter: clamp(1.25rem, 4vw, 3.5rem); /* page edge */
-  --col-gap: clamp(1rem, 2.2vw, 2rem);
-  --section: clamp(5rem, 11vw, 9rem); /* between sections */
-  --max: 84rem;
-  --measure: 34em; /* reading width */
-  --header-h: 4.5rem;
-
-  /* ---------- Shape ----------
-     Three radii, by size of thing: controls are pills, cards are soft,
-     sheets and large photos are softer. */
+  /* space and size */
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --max: 80rem;
+  --header-h: 5.25rem;
+  --r-card: 16px;
+  --r-control: 10px;
   --r-pill: 999px;
-  --r-sm: 10px;
-  --r-md: 18px;
-  --r-lg: 28px;
 
-  /* ---------- Elevation, tinted navy rather than grey ---------- */
-  --shadow-1: 0 1px 2px rgba(14, 25, 79, 0.06), 0 8px 20px -10px rgba(14, 25, 79, 0.18);
-  --shadow-2: 0 2px 6px rgba(14, 25, 79, 0.05), 0 28px 56px -24px rgba(14, 25, 79, 0.3);
-
-  /* ---------- Motion ---------- */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-drive: cubic-bezier(0.3, 0.7, 0.2, 1);
-  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
-  --t-fast: 0.18s;
-  --t-med: 0.35s;
-  --t-slow: 0.7s;
+  --shadow-card: 0 1px 2px rgba(14, 25, 79, 0.04), 0 8px 24px -12px rgba(14, 25, 79, 0.12);
 }
 
-@media (max-width: 720px) {
+@media (max-width: 900px) {
   :root {
-    --header-h: 4rem;
+    --header-h: 4.25rem;
   }
 }

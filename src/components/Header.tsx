@@ -1,7 +1,5 @@
-import { useEffect, useState, type CSSProperties } from 'react'
-import { site } from '../config/site'
-import { bases } from '../data/places'
-import { useBooking } from '../lib/booking'
+import { useEffect, useState } from 'react'
+import { bookingHref, bookingTarget, site } from '../config/site'
 import { Icon } from './Icon'
 import './Header.css'
 
@@ -13,24 +11,16 @@ export function Logo({ variant = 'horizontal' }: { variant?: 'horizontal' | 'bad
   return <img className={`logo logo--${variant}`} src={`${BRAND}compass-pointe-${variant}-blue.svg`} alt={site.name} {...size} />
 }
 
-export const toFleet = () => document.getElementById('fleet')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+const tel = (p: string) => `tel:${p.replace(/[^+\d]/g, '')}`
 
 /*
-  Sticky header. Clear over the hero's sky, solid once the page scrolls.
-  Phone and email appear as soon as the client's details are in site.ts.
+  Sticky header, as in the reference: logo, uppercase links, the phone number
+  (once the client gives it) and Book now. Phones: logo, Book now and a menu.
 */
 export function Header() {
   const [menu, setMenu] = useState(false)
-  const [solid, setSolid] = useState(false)
-  const { phone, email } = site.contact
-  const { setSearch } = useBooking()
+  const { phone } = site.contact
 
-  useEffect(() => {
-    const on = () => setSolid(window.scrollY > 12)
-    on()
-    window.addEventListener('scroll', on, { passive: true })
-    return () => window.removeEventListener('scroll', on)
-  }, [])
   useEffect(() => {
     document.documentElement.style.overflow = menu ? 'hidden' : ''
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenu(false)
@@ -41,75 +31,33 @@ export function Header() {
     }
   }, [menu])
 
-  const book = () => {
-    setMenu(false)
-    toFleet()
-  }
-
   return (
-    <header className="header" data-solid={solid || menu || undefined} data-menu={menu || undefined}>
+    <header className="header" data-menu={menu || undefined}>
       <div className="header__bar wrap">
         <a className="header__home" href="#top" aria-label={`${site.name}, home`} onClick={() => setMenu(false)}>
           <Logo />
         </a>
         <nav className="header__nav" id="main-nav" aria-label="Main">
           {site.nav.map((n, i) => (
-            <a key={n.href} href={n.href} onClick={() => setMenu(false)} style={{ '--i': i } as CSSProperties}>
+            <a key={n.href} href={n.href} aria-current={i === 0 ? 'page' : undefined} onClick={() => setMenu(false)}>
               {n.label}
             </a>
           ))}
-          {/* phones: the four pick-up points as shortcuts into the fleet */}
-          <div className="header__places" style={{ '--i': site.nav.length } as CSSProperties}>
-            <p className="header__places-label">Pick up in</p>
-            <ul>
-              {bases.map((b) => (
-                <li key={b.id}>
-                  <a
-                    href="#fleet"
-                    onClick={() => {
-                      setSearch({ location: b.id })
-                      setMenu(false)
-                    }}
-                  >
-                    <Icon name="pin" size={16} />
-                    {b.name}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-          {(phone || email) && (
-            <div className="header__contact">
-              {phone && (
-                <a href={`tel:${phone.replace(/[^+\d]/g, '')}`}>
-                  <Icon name="phone" size={17} />
-                  {phone}
-                </a>
-              )}
-              {email && (
-                <a href={`mailto:${email}`}>
-                  <Icon name="mail" size={17} />
-                  {email}
-                </a>
-              )}
-            </div>
-          )}
-          <button type="button" className="btn btn--book btn--lg header__menubook" onClick={book} style={{ '--i': site.nav.length + 1 } as CSSProperties}>
-            Reserve a Jeep
-          </button>
         </nav>
-        {phone && (
-          <a className="header__call" href={`tel:${phone.replace(/[^+\d]/g, '')}`} aria-label={`Call ${phone}`}>
-            <Icon name="phone" size={18} />
+        <div className="header__end">
+          {phone && (
+            <a className="header__phone" href={tel(phone)}>
+              <Icon name="phone" size={16} />
+              {phone}
+            </a>
+          )}
+          <a className="btn btn--gold header__book" href={bookingHref()} {...bookingTarget()}>
+            Book now
           </a>
-        )}
-        <button type="button" className="btn btn--book header__book" onClick={book}>
-          Reserve
-        </button>
-        <button className="header__burger" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} aria-controls="main-nav" onClick={() => setMenu((m) => !m)}>
-          <span />
-          <span />
-        </button>
+          <button className="header__burger" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} aria-controls="main-nav" onClick={() => setMenu((m) => !m)}>
+            <Icon name={menu ? 'x' : 'menu'} size={24} />
+          </button>
+        </div>
       </div>
     </header>
   )

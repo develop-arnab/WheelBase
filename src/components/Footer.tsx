@@ -1,61 +1,74 @@
-import { site } from '../config/site'
+import { bookingHref, bookingTarget, site } from '../config/site'
+import { fleet } from '../data/fleet'
 import { bases } from '../data/places'
-import { useBooking } from '../lib/booking'
 import { Logo } from './Header'
+import { Icon } from './Icon'
 import './Footer.css'
 
+/* Footer, as in the reference: the brand and contact, the fleet, the pick-up points. */
 export function Footer() {
-  const { setSearch } = useBooking()
   const { phone, email } = site.contact
+  const names = [...new Set(fleet.map((v) => v.name))]
   return (
-    <footer className="footer" id="site-footer">
+    <footer className="footer" id="contact">
       <div className="wrap footer__grid">
         <div className="footer__brand">
           <Logo variant="badge-island" />
-          <p>Jeep Wrangler Rubicon rentals for {site.region}.</p>
-        </div>
-        <nav aria-label="Pick-up points">
-          <h2 className="footer__h">Pick-up points</h2>
-          <ul>
-            {bases.map((b) => (
-              <li key={b.id}>
-                <a
-                  href="#fleet"
-                  onClick={() => setSearch({ location: b.id })}
-                >
-                  {b.name}
-                </a>
-                <span>{b.where}</span>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <nav aria-label="Footer">
-          <h2 className="footer__h">Explore</h2>
-          <ul>
-            {site.nav.map((n) => (
-              <li key={n.href}>
-                <a href={n.href}>{n.label}</a>
-              </li>
-            ))}
+          <p>{site.about}</p>
+          <ul className="footer__contact">
             {phone && (
               <li>
-                <a href={`tel:${phone.replace(/[^+\d]/g, '')}`}>{phone}</a>
+                <a href={`tel:${phone.replace(/[^+\d]/g, '')}`}>
+                  <Icon name="phone" size={16} />
+                  {phone}
+                </a>
               </li>
             )}
             {email && (
               <li>
-                <a href={`mailto:${email}`}>{email}</a>
+                <a href={`mailto:${email}`}>
+                  <Icon name="mail" size={16} />
+                  {email}
+                </a>
               </li>
             )}
+            <li>
+              <span>
+                <Icon name="pin" size={16} />
+                {site.region}
+              </span>
+            </li>
+          </ul>
+          <a className="btn btn--gold" href={bookingHref()} {...bookingTarget()}>
+            Book now
+          </a>
+        </div>
+        <nav aria-labelledby="footer-fleet">
+          <h2 className="footer__h" id="footer-fleet">
+            Our fleet
+          </h2>
+          <ul>
+            {names.map((n) => (
+              <li key={n}>
+                <a href="#fleet">{n}</a>
+              </li>
+            ))}
           </ul>
         </nav>
+        <div>
+          <h2 className="footer__h">Locations</h2>
+          <ul>
+            {bases.map((b) => (
+              <li key={b}>{b}</li>
+            ))}
+          </ul>
+        </div>
       </div>
       <div className="wrap footer__base">
         <p>
-          © {new Date().getFullYear()} {site.legalName}. {site.name}.
+          © {new Date().getFullYear()} {site.legalName}. All rights reserved.
         </p>
-        <a href="#top">Back to top</a>
+        <p>Premium 4x4 rentals for Boston, Cape Cod and the Islands.</p>
       </div>
     </footer>
   )

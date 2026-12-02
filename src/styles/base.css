@@ -6,22 +6,18 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  -webkit-tap-highlight-color: transparent; /* every control has its own pressed state */
-  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
   scroll-padding-top: var(--header-h);
 }
 
 body {
   margin: 0;
-  background: var(--salt);
-  color: var(--navy);
+  background: var(--page);
+  color: var(--ink);
   font-family: var(--font-sans);
-  font-size: var(--step-0);
+  font-size: 1rem;
   line-height: 1.55;
-  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  overflow-x: hidden;
 }
 
 h1,
@@ -33,42 +29,30 @@ ul,
 ol {
   margin: 0;
 }
-
 ul,
 ol {
   padding: 0;
   list-style: none;
 }
-
 img,
 svg {
   display: block;
   max-width: 100%;
 }
-
-button,
-input,
-select,
-textarea {
+button {
   font: inherit;
   color: inherit;
-}
-
-button,
-a,
-[role='button'] {
-  touch-action: manipulation; /* no double-tap zoom delay on phones */
-}
-
-button {
   cursor: pointer;
   background: none;
   border: 0;
   padding: 0;
 }
-
 a {
   color: inherit;
+}
+button,
+a {
+  touch-action: manipulation;
 }
 
 :focus-visible {
@@ -77,79 +61,9 @@ a {
   border-radius: 4px;
 }
 
-::selection {
-  background: var(--ink);
-  color: var(--paper);
-}
-
-/* ---------- Type roles ---------- */
-
-.display {
-  font-weight: 800;
-  font-stretch: var(--wdth-display);
-  letter-spacing: -0.025em;
-  line-height: 0.96;
-  text-wrap: balance;
-}
-
-.h2 {
-  font-size: var(--step-3);
-  font-weight: 750;
-  font-stretch: 112%;
-  letter-spacing: -0.02em;
-  line-height: 1.02;
-  text-wrap: balance;
-}
-
-.h3 {
-  font-size: var(--step-1);
-  font-weight: 700;
-  font-stretch: 106%;
-  letter-spacing: -0.01em;
-  line-height: 1.2;
-}
-
-.lede {
-  font-size: var(--step-1);
-  line-height: 1.45;
-  color: var(--ink-2);
-  max-width: 34em;
-  text-wrap: pretty;
-}
-
-.small {
-  font-size: var(--step--1);
-  color: var(--ink-3);
-}
-
-/* Quiet asides: same family, lighter and in slate. (The serif italic this
-   used to switch to is gone: one family across the site.) */
-.chart-voice {
-  color: var(--slate);
-}
-
-/* ---------- Layout ---------- */
-
 .wrap {
   width: min(100% - 2 * var(--gutter), var(--max));
   margin-inline: auto;
-}
-
-/* 12 columns from tablet up, 4 on phones. Children place themselves with
-   grid-column; nothing is laid out by margins between siblings. */
-.grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  column-gap: var(--col-gap);
-}
-@media (min-width: 768px) {
-  .grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-}
-
-.band {
-  padding-block: var(--section);
 }
 
 .visually-hidden {
@@ -161,121 +75,16 @@ a {
   white-space: nowrap;
 }
 
-/* ---------- Buttons ---------- */
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6em;
-  min-height: 3rem;
-  padding: 0 1.4rem;
-  border-radius: var(--r-pill);
-  font-weight: 650;
-  font-stretch: 104%;
-  letter-spacing: -0.005em;
-  text-decoration: none;
-  white-space: nowrap;
-  transition:
-    transform 0.35s var(--ease-spring),
-    translate 0.35s var(--ease-out),
-    background-color 0.2s,
-    color 0.2s,
-    box-shadow 0.25s;
-}
-
-.btn:active {
-  transform: scale(0.96);
-  transition-duration: 0.08s;
-}
-
-/* Booking actions only */
-.btn--book {
-  background: var(--red);
-  color: #fff;
-  box-shadow: 0 10px 24px -12px rgba(184, 50, 42, 0.75);
-}
-.btn--book:hover {
-  background: var(--red-deep);
-  translate: 0 -1px;
-  box-shadow: 0 14px 28px -12px rgba(184, 50, 42, 0.8);
-}
-
-.btn--ink {
-  background: var(--ink);
-  color: #fff;
-}
-.btn--ink:hover {
-  background: #1b2a6e;
-}
-
-.btn--ghost {
-  background: transparent;
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1.5px var(--ink);
-}
-.btn--ghost:hover {
-  background: var(--ink);
-  color: #fff;
-}
-
-.btn--small {
-  min-height: 2.4rem;
-  padding: 0 1rem;
-  font-size: var(--step--1);
-}
-
-/* ---------- Chips ---------- */
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45em;
-  min-height: 2.35rem;
-  padding: 0 0.95rem;
-  border-radius: var(--r-pill);
-  background: var(--paper);
-  box-shadow: inset 0 0 0 1px var(--line);
-  font-size: var(--step--1);
-  font-weight: 600;
-  color: var(--ink-2);
-  transition:
-    background-color 0.2s,
-    color 0.2s,
-    box-shadow 0.2s;
-}
-.chip:hover {
-  box-shadow: inset 0 0 0 1px var(--ink-3);
-}
-.chip[aria-pressed='true'] {
-  background: var(--ink);
-  color: #fff;
-  box-shadow: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-  }
-}
-
 .skip {
   position: fixed;
   z-index: 100;
   top: 0.75rem;
   left: 0.75rem;
   padding: 0.7rem 1rem;
-  border-radius: var(--r-pill);
+  border-radius: var(--r-control);
   background: var(--ink);
   color: #fff;
-  font-weight: 650;
+  font-weight: 600;
   text-decoration: none;
   transform: translateY(-200%);
 }
@@ -283,31 +92,47 @@ a {
   transform: none;
 }
 
-/* larger call to action, for the first screen and closing band */
-.btn--lg {
-  min-height: 3.4rem;
-  padding: 0 1.75rem;
-  font-size: 1.05rem;
+/* ---------- Buttons (no transitions: the client asked for no animation) ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: var(--r-control);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
 }
-/* frosted, for buttons that sit on the beach scene */
-.btn--glass {
-  background: color-mix(in srgb, var(--paper) 62%, transparent);
+.btn--gold {
+  background: var(--gold);
   color: var(--ink);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--paper) 80%, transparent), var(--shadow-1);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
 }
-.btn--glass:hover {
-  background: var(--paper);
+.btn--gold:hover {
+  background: var(--gold-hover);
 }
-.btn svg {
-  flex: none;
-  transition: transform 0.35s var(--ease-out);
+.btn--line {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
 }
-.btn:hover svg:last-child:not(:first-child) {
-  transform: translateX(3px);
+.btn--line:hover {
+  box-shadow: inset 0 0 0 1px var(--ink);
 }
-.btn:disabled {
-  opacity: 0.55;
-  cursor: default;
+.btn--lg {
+  min-height: 3.25rem;
+  padding: 0 1.75rem;
+  font-size: 0.875rem;
+}
+/* for use on the dark closing band */
+.btn--light {
+  color: var(--ink);
+  background: #fff;
+}
+.btn--light:hover {
+  background: var(--soft);
 }

@@ -1,0 +1,51 @@
+{
+  "jeep-white": {
+    "local": "fleet/jeep-white",
+    "source": "unsplash",
+    "key": "1759428858123-9dfd095c9eb5",
+    "ratio": 1.5,
+    "alt": "A white Jeep Wrangler Rubicon on a dirt track",
+    "focus": "50% 60%"
+  },
+  "jeep-orange": {
+    "local": "fleet/jeep-orange",
+    "source": "unsplash",
+    "key": "1792343947553-6c72d2cece1e",
+    "ratio": 1.5,
+    "alt": "An orange Jeep Wrangler parked on a beach by the sea",
+    "focus": "60% 60%"
+  },
+  "grenadier-white": {
+    "local": "fleet/grenadier-white",
+    "source": "pexels",
+    "key": "30666610",
+    "ratio": 1.5,
+    "alt": "A white INEOS Grenadier on sand among rocks",
+    "focus": "50% 64%",
+    "zoom": 1.45
+  },
+  "defender-green": {
+    "local": "fleet/defender-green",
+    "source": "unsplash",
+    "key": "1667470930963-7995370bdcb4",
+    "ratio": 1.5,
+    "alt": "A green Land Rover Defender on a street of white houses",
+    "focus": "58% 62%"
+  },
+  "cta-cottage": {
+    "local": "site/cta-cottage",
+    "source": "unsplash",
+    "key": "1686950429623-abb1ef6ea8e8",
+    "ratio": 1.5,
+    "alt": "",
+    "focus": "60% 50%"
+  },
+  "banner-beach": {
+    "local": "site/banner-beach",
+    "source": "unsplash",
+    "key": "1729127767024-3053c20d0688",
+    "ratio": 1.5,
+    "alt": "",
+    "focus": "50% 50%"
+  }
+}
