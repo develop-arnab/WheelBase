@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { copy } from '../config/site'
 import { fleet, makes, type Make, type Vehicle } from '../data/fleet'
 import { Icon } from './Icon'
@@ -17,6 +17,11 @@ export function Fleet() {
   const [make, setMake] = useState<Make | null>(null)
   const list = make ? fleet.filter((v) => v.make === make) : fleet
   const [gallery, setGallery] = useState<Vehicle | null>(null)
+  const [filtered, setFiltered] = useState(false)
+  const pick = (m: Make | null) => {
+    setMake(m)
+    setFiltered(true)
+  }
 
   return (
     <section className="fleet" id="fleet" aria-labelledby="fleet-title">
@@ -47,11 +52,11 @@ export function Fleet() {
 
       <div className="fleet__bar wrap">
         <div className="pills" role="group" aria-label="Filter by make">
-          <Pill on={!make} count={fleet.length} onClick={() => setMake(null)}>
+          <Pill on={!make} count={fleet.length} onClick={() => pick(null)}>
             All vehicles
           </Pill>
           {MAKES.map((m) => (
-            <Pill key={m} on={make === m} count={fleet.filter((v) => v.make === m).length} onClick={() => setMake(m)}>
+            <Pill key={m} on={make === m} count={fleet.filter((v) => v.make === m).length} onClick={() => pick(m)}>
               {makes[m]}
             </Pill>
           ))}
@@ -61,9 +66,9 @@ export function Fleet() {
         </p>
       </div>
 
-      <ul className="fleet__grid wrap">
+      <ul className="fleet__grid wrap" key={make ?? 'all'} data-filtered={filtered || undefined}>
         {list.map((v, i) => (
-          <Card key={v.id} v={v} priority={i < 2} onGallery={setGallery} />
+          <Card key={v.id} v={v} priority={i < 2} index={i} onGallery={setGallery} />
         ))}
       </ul>
       <GalleryDialog vehicle={gallery} onClose={() => setGallery(null)} />
@@ -80,9 +85,9 @@ function Pill({ on, count, onClick, children }: { on: boolean; count: number; on
   )
 }
 
-function Card({ v, priority, onGallery }: { v: Vehicle; priority: boolean; onGallery: (v: Vehicle) => void }) {
+function Card({ v, priority, index, onGallery }: { v: Vehicle; priority: boolean; index: number; onGallery: (v: Vehicle) => void }) {
   return (
-    <li className="vcard">
+    <li className="vcard" style={{ "--i": index } as CSSProperties}>
       <div className="vcard__media">
         <button type="button" className="vcard__photo" onClick={() => onGallery(v)} aria-label={`View ${v.gallery.length} photos of ${v.name}`}>
           <img

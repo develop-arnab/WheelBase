@@ -4,7 +4,7 @@ import { Icon } from './Icon'
 
 /*
   The photo gallery: a pop-up on the native <dialog> element (focus is
-  trapped, Esc closes, no animation, as the client asked) with all the photos
+  trapped, Esc closes; it fades in and photos crossfade, see motion.css) with all the photos
   of one vehicle, arrows and the arrow keys.
 */
 
@@ -61,7 +61,7 @@ export function GalleryDialog({ vehicle, onClose }: { vehicle: Vehicle | null; o
             <button type="button" className="gal__nav" onClick={() => go(-1)} aria-label="Previous photo">
               <Icon name="arrowLeft" size={20} />
             </button>
-            <img className="gal__img" src={vehicle.gallery[i]} alt={`${vehicle.name}, photo ${i + 1} of ${n}`} width={1280} height={960} />
+            <img key={i} className="gal__img" src={vehicle.gallery[i]} alt={`${vehicle.name}, photo ${i + 1} of ${n}`} width={1280} height={960} />
             <button type="button" className="gal__nav" onClick={() => go(1)} aria-label="Next photo">
               <Icon name="arrowRight" size={20} />
             </button>

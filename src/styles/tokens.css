@@ -5,7 +5,7 @@
   light theme: white page, white cards with a hairline border, the logo's
   navy for text, and a gold accent for prices and the booking buttons.
   Orbitron for the big titles, Inter for everything else, as in the reference.
-  No animation.
+  Motion: small, quick responses to hover, click and focus only (motion.css).
 */
 :root {
   /* surfaces */

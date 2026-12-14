@@ -92,7 +92,7 @@ a {
   transform: none;
 }
 
-/* ---------- Buttons (no transitions: the client asked for no animation) ---------- */
+/* ---------- Buttons (hover and press motion is in motion.css) ---------- */
 
 .btn {
   display: inline-flex;

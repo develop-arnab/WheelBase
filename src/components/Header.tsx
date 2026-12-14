@@ -17,6 +17,7 @@ export function Logo({ variant = 'horizontal' }: { variant?: 'horizontal' | 'bad
 */
 export function Header() {
   const [menu, setMenu] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState<string>(site.nav[0].href)
   const { phone } = copy.business
 
@@ -47,6 +48,7 @@ export function Header() {
       const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
       if (atBottom) current = site.nav[site.nav.length - 1].href
       setActive(current)
+      setScrolled(window.scrollY > 8)
     }
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update)
@@ -62,7 +64,7 @@ export function Header() {
   }, [])
 
   return (
-    <header className="header" data-menu={menu || undefined}>
+    <header className="header" data-menu={menu || undefined} data-scrolled={scrolled || undefined}>
       <div className="header__bar wrap">
         <a className="header__home" href="#top" aria-label={`${copy.business.name}, home`} onClick={() => setMenu(false)}>
           <Logo />

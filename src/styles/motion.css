@@ -1,0 +1,280 @@
+/*
+  Motion: quiet, quick and only in answer to the visitor (hover, press, focus,
+  opening the gallery, choosing a filter). Nothing moves on its own when the
+  page loads, as the client asked. One easing curve and three speeds keep it
+  consistent. People who ask their device for less motion get none
+  (the block at the end).
+*/
+:root {
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1); /* settles softly, no bounce */
+  --t-fast: 160ms;
+  --t: 260ms;
+  --t-slow: 700ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth; /* header links glide to their section */
+  }
+}
+
+/* ---------- Buttons: lift a touch on hover, press in on click ---------- */
+.btn {
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease),
+    box-shadow var(--t) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+.btn svg {
+  transition: transform var(--t) var(--ease);
+}
+.btn--gold:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -10px rgba(133, 101, 42, 0.7);
+}
+.btn--light:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.45);
+}
+.btn:hover svg {
+  transform: translateX(3px); /* the arrow points onward */
+}
+.btn:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow: none;
+  transition-duration: 80ms;
+}
+
+/* ---------- Focus ring eases in instead of snapping ---------- */
+:focus-visible {
+  transition: outline-offset var(--t-fast) var(--ease);
+}
+
+/* ---------- Header ---------- */
+.header {
+  transition: box-shadow var(--t) var(--ease);
+}
+.header[data-scrolled] {
+  box-shadow: 0 6px 20px -14px rgba(14, 25, 79, 0.35);
+}
+.header__nav a {
+  transition: color var(--t-fast) var(--ease);
+}
+/* the gold underline draws out from the centre on hover and stays on the current link */
+@media (min-width: 901px) {
+  .header__nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--gold);
+    transform: scaleX(0);
+    transition: transform var(--t) var(--ease);
+  }
+  .header__nav a:hover::after {
+    transform: scaleX(0.5);
+  }
+  .header__nav a[aria-current='page']::after {
+    transform: scaleX(1);
+  }
+}
+.header__burger {
+  transition: transform var(--t-fast) var(--ease);
+}
+.header__burger:active {
+  transform: scale(0.92);
+}
+/* phones: the menu fades down when opened */
+@media (max-width: 900px) {
+  .header[data-menu] .header__nav {
+    animation: menu-in var(--t) var(--ease);
+  }
+  .header__nav a {
+    transition:
+      color var(--t-fast) var(--ease),
+      padding-left var(--t) var(--ease);
+  }
+  .header__nav a:hover {
+    padding-left: 0.4rem;
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* ---------- Filter pills ---------- */
+.pill {
+  transition:
+    background-color var(--t) var(--ease),
+    color var(--t-fast) var(--ease),
+    box-shadow var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+.pill__count {
+  transition:
+    background-color var(--t) var(--ease),
+    color var(--t) var(--ease);
+}
+.pill:active {
+  transform: scale(0.97);
+  transition-duration: 80ms;
+}
+/* after a filter is chosen, the cards settle in one after another */
+.fleet__grid[data-filtered] .vcard {
+  animation: card-in 420ms var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ---------- Vehicle cards: lift, deepen the shadow, slow zoom on the photo ---------- */
+.vcard {
+  transition:
+    transform var(--t) var(--ease),
+    box-shadow var(--t) var(--ease);
+}
+.vcard:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    0 2px 4px rgba(14, 25, 79, 0.05),
+    0 22px 40px -22px rgba(14, 25, 79, 0.35);
+}
+.vcard__photo {
+  overflow: hidden; /* keeps the zoom inside the photo */
+}
+.vcard__photo img {
+  transition: transform var(--t-slow) var(--ease);
+}
+.vcard:hover .vcard__photo img {
+  transform: scale(1.04);
+}
+.vcard__count {
+  transition:
+    background-color var(--t) var(--ease),
+    transform var(--t) var(--ease);
+}
+.vcard__photo:hover .vcard__count,
+.vcard__photo:focus-visible .vcard__count {
+  background: var(--ink);
+  transform: translateY(-2px);
+}
+
+/* ---------- Add-ons, steps, perks ---------- */
+.addon__icon,
+.perk__icon,
+.step__num {
+  transition:
+    background-color var(--t) var(--ease),
+    color var(--t) var(--ease),
+    transform var(--t) var(--ease);
+}
+.addon:hover .addon__icon,
+.perk:hover .perk__icon {
+  color: var(--ink);
+  background: var(--gold-soft);
+  transform: translateY(-2px);
+}
+.addons__photo {
+  overflow: hidden;
+}
+.addons__photo img {
+  transition: transform 1200ms var(--ease);
+}
+.addons__photo:hover img {
+  transform: scale(1.03);
+}
+.step {
+  transition:
+    transform var(--t) var(--ease),
+    box-shadow var(--t) var(--ease);
+}
+.step:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 0 0 1px var(--line-strong),
+    0 18px 34px -22px rgba(14, 25, 79, 0.3);
+}
+
+/* ---------- Footer links: the underline slides in from the left ---------- */
+.footer nav a,
+.footer__contact a {
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition:
+    background-size var(--t) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+.footer nav a:hover,
+.footer__contact a:hover {
+  text-decoration: none;
+  background-size: 100% 1px;
+}
+
+/* ---------- Gallery: opens with a soft fade, photos crossfade ---------- */
+.modal[open] {
+  animation: modal-in var(--t) var(--ease);
+}
+.modal[open]::backdrop {
+  animation: fade-in var(--t) var(--ease);
+}
+.gal__img {
+  animation: fade-in 320ms var(--ease);
+}
+.gal__nav,
+.gal__close {
+  transition:
+    background-color var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease),
+    transform var(--t-fast) var(--ease);
+}
+.gal__nav:hover,
+.gal__close:hover {
+  color: #fff;
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.gal__nav:active,
+.gal__close:active {
+  transform: scale(0.92);
+}
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- Less motion when the visitor's device asks for it ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .vcard:hover,
+  .step:hover,
+  .btn:hover,
+  .vcard:hover .vcard__photo img,
+  .addons__photo:hover img {
+    transform: none;
+  }
+}

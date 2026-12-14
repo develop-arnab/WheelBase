@@ -4,7 +4,7 @@ import './Sections.css'
 
 /*
   The sections below the fleet: what the reference page does not have.
-  All static (the client asked for no animation), all words from
+  No entrance animations (the client asked for none); all words from
   src/content/site.json.
 */
 
