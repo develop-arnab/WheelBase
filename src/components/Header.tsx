@@ -17,6 +17,7 @@ export function Logo({ variant = 'horizontal' }: { variant?: 'horizontal' | 'bad
 */
 export function Header() {
   const [menu, setMenu] = useState(false)
+  const [active, setActive] = useState<string>(site.nav[0].href)
   const { phone } = copy.business
 
   useEffect(() => {
@@ -29,6 +30,37 @@ export function Header() {
     }
   }, [menu])
 
+  /*
+    The gold underline follows the section on screen: the last section whose top
+    has scrolled past the header; at the very bottom of the page, the last link.
+  */
+  useEffect(() => {
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const line = 140
+      let current: string = site.nav[0].href
+      for (const n of site.nav) {
+        const el = document.querySelector(n.href)
+        if (el && el.getBoundingClientRect().top <= line) current = n.href
+      }
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
+      if (atBottom) current = site.nav[site.nav.length - 1].href
+      setActive(current)
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
+  }, [])
+
   return (
     <header className="header" data-menu={menu || undefined}>
       <div className="header__bar wrap">
@@ -36,8 +68,16 @@ export function Header() {
           <Logo />
         </a>
         <nav className="header__nav" id="main-nav" aria-label="Main">
-          {site.nav.map((n, i) => (
-            <a key={n.href} href={n.href} aria-current={i === 0 ? 'page' : undefined} onClick={() => setMenu(false)}>
+          {site.nav.map((n) => (
+            <a
+              key={n.href}
+              href={n.href}
+              aria-current={active === n.href ? 'page' : undefined}
+              onClick={() => {
+                setActive(n.href)
+                setMenu(false)
+              }}
+            >
               {n.label}
             </a>
           ))}

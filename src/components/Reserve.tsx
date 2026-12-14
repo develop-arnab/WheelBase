@@ -7,9 +7,11 @@ import { Icon } from './Icon'
   "Reserve now" for one vehicle. With a booking code (Valara), the link
   carries data-valara-url and that vehicle's script is added right after it,
   where the booking company expects it; the script opens the booking window.
-  If the script cannot run (wrong domain, blocked), the link still opens the
-  booking page itself in a new tab. Without a code it goes to the booking
-  link, or to the contact details.
+  The address in data-valara-url is Valara's frame for the booking window: it
+  shows "Product Not Found" when opened on its own, so it is never used as a
+  link. If the script cannot run (wrong domain, blocked), the link goes to the
+  vehicle's own booking link, or to the contact details. Without a code it
+  goes to the booking link, or to the contact details.
 */
 export function Reserve({ v, children }: { v: Vehicle; children?: ReactNode }) {
   const code = bookingCode(v.bookingCode)
@@ -40,7 +42,7 @@ export function Reserve({ v, children }: { v: Vehicle; children?: ReactNode }) {
     )
   return (
     <span ref={box} className="reserve">
-      <a className="btn btn--gold vcard__reserve" href={code.url} data-valara-url={code.url} target="_blank" rel="noopener" aria-label={label}>
+      <a className="btn btn--gold vcard__reserve" href={v.bookingUrl || '#contact'} data-valara-url={code.url} aria-label={label}>
         {inner}
       </a>
     </span>

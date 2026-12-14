@@ -41,10 +41,10 @@ The booking company (Valara) sent, for each vehicle, a `<script>` and a `data-va
 address (Dec 14 2026). They are in each vehicle's "Booking code" field in `src/content/site.json`
 (editable in the content manager). `src/components/Reserve.tsx` builds the "Reserve now" link
 from them and adds that vehicle's script beside it, as Valara expects. If the script cannot run,
-the link opens the booking page in a new tab. "Book now" scrolls to the fleet.
+the link goes to the contact section (Valara's own address shows "Product Not Found" when opened directly). "Book now" scrolls to the fleet.
 
 - The scripts only work on **compasspointerentals.com** and **dwptllc.com**. On the Amplify
-  address or localhost the pop-up will not appear; the link falls back to the booking page.
+  address or localhost the pop-up will not appear; "Reserve now" just scrolls to the contact section.
 - The button colours in the script (`button_color`, `button_text_color`) are replaced by the
   site's gold `#c9a86a` and navy `#0e194f` (`bookingColors` in `site.json`). The `sig` part of the
   address is untouched. If Valara rejects the changed colours, set `bookingColors` back to
