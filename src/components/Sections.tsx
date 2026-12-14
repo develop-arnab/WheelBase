@@ -1,54 +1,64 @@
-import { bookingHref, bookingTarget, site } from '../config/site'
-import { bases } from '../data/places'
+import { bookingHref, bookingTarget, copy, tel } from '../config/site'
 import { Icon } from './Icon'
-import { VehiclePhoto } from './VehiclePhoto'
 import './Sections.css'
 
 /*
   The sections below the fleet: what the reference page does not have.
-  All static (the client asked for no animation).
+  All static (the client asked for no animation), all words from
+  src/content/site.json.
 */
 
-/* Where you can pick up: the four places, each a quiet card */
-export function Locations() {
+/*
+  Add-ons: marketing only. Customers choose them in the booking engine, so
+  there is nothing to select here (as the client asked).
+*/
+export function AddOns() {
+  const a = copy.addons
   return (
-    <section className="sect sect--soft" id="locations" aria-labelledby="loc-title">
-      <div className="wrap">
-        <header className="sect__head">
-          <h2 className="sect__title" id="loc-title">
-            Locations
+    <section className="sect sect--soft" id="addons" aria-labelledby="addons-title">
+      <div className="wrap addons">
+        <div className="addons__photo">
+          <img src={copy.images.addons} alt={copy.images.addonsAlt} width={1280} height={960} loading="lazy" decoding="async" />
+        </div>
+        <div className="addons__text">
+          <h2 className="sect__title addons__title" id="addons-title">
+            {a.title}
           </h2>
-          <p className="sect__lede">Pick up in four places across Boston, Cape Cod and the Islands, or ask about delivery to where you are staying.</p>
-        </header>
-        <ul className="places">
-          {bases.map((b) => (
-            <li key={b} className="place">
-              <span className="place__icon" aria-hidden="true">
-                <Icon name="pin" size={20} />
-              </span>
-              <h3 className="place__name">{b}</h3>
-              <p className="place__note">Pick-up and delivery</p>
-            </li>
-          ))}
-        </ul>
+          <p className="sect__lede addons__lede">{a.lede}</p>
+          <ul className="addons__list">
+            {a.items.map((item) => (
+              <li key={item.title} className="addon">
+                <span className="addon__icon" aria-hidden="true">
+                  <Icon name={item.icon} size={22} />
+                </span>
+                <div>
+                  <h3 className="addon__title">{item.title}</h3>
+                  <p className="addon__body">{item.body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {a.note && <p className="addons__note">{a.note}</p>}
+        </div>
       </div>
     </section>
   )
 }
 
-/* How booking works: a real sequence, so the steps are numbered */
+/* How it works: a real sequence, so the steps are numbered */
 export function HowItWorks() {
+  const h = copy.how
   return (
     <section className="sect" id="how" aria-labelledby="how-title">
       <div className="wrap">
         <header className="sect__head">
           <h2 className="sect__title" id="how-title">
-            How it works
+            {h.title}
           </h2>
-          <p className="sect__lede">From choosing your 4x4 to the first stretch of sand, in three steps.</p>
+          <p className="sect__lede">{h.lede}</p>
         </header>
         <ol className="steps">
-          {site.steps.map((s, i) => (
+          {h.steps.map((s, i) => (
             <li key={s.title} className="step">
               <span className="step__num" aria-hidden="true">
                 {i + 1}
@@ -63,24 +73,24 @@ export function HowItWorks() {
   )
 }
 
-/* Closing band: one last way into the booking engine, over a Cape cottage by the sea */
+/* Closing band: one last way into the booking engine, over a photo of the harbour */
 export function BookBand() {
-  const { phone, email } = site.contact
+  const { phone, email } = copy.business
   return (
     <section className="band" aria-labelledby="band-title">
-      <VehiclePhoto id="cta-cottage" className="band__bg" sizes="100vw" />
+      <img className="band__bg" src={copy.images.closing} alt="" width={1280} height={960} loading="lazy" decoding="async" />
       <div className="band__inner wrap">
         <h2 className="band__title" id="band-title">
-          Ready for the Cape and Islands?
+          {copy.closing.title}
         </h2>
-        <p className="band__lede">Reserve your Jeep, Grenadier or Defender today.</p>
+        <p className="band__lede">{copy.closing.lede}</p>
         <div className="band__actions">
           <a className="btn btn--gold btn--lg" href={bookingHref()} {...bookingTarget()}>
-            Book now
+            {copy.buttons.book}
             <Icon name="arrowRight" size={16} />
           </a>
           {phone && (
-            <a className="btn btn--light btn--lg" href={`tel:${phone.replace(/[^+\d]/g, '')}`}>
+            <a className="btn btn--light btn--lg" href={tel(phone)}>
               <Icon name="phone" size={16} />
               {phone}
             </a>

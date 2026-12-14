@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { bookingHref, bookingTarget, site } from '../config/site'
+import { copy } from '../config/site'
 import { fleet, makes, type Make, type Vehicle } from '../data/fleet'
 import { Icon } from './Icon'
-import { VehiclePhoto } from './VehiclePhoto'
+import { GalleryDialog } from './Dialogs'
+import { Reserve } from './Reserve'
 import './Fleet.css'
 
 /*
@@ -15,22 +16,23 @@ const MAKES = (Object.keys(makes) as Make[]).filter((m) => fleet.some((v) => v.m
 export function Fleet() {
   const [make, setMake] = useState<Make | null>(null)
   const list = make ? fleet.filter((v) => v.make === make) : fleet
+  const [gallery, setGallery] = useState<Vehicle | null>(null)
 
   return (
     <section className="fleet" id="fleet" aria-labelledby="fleet-title">
       {/* title band: the reference's plain title, set over a pale beach photo */}
       <header className="fleet__head">
-        <VehiclePhoto id="banner-beach" className="fleet__bg" sizes="100vw" priority />
+        <img className="fleet__bg" src={copy.images.banner} alt="" width={1280} height={960} fetchPriority="high" />
         <div className="fleet__headtext wrap">
           <h1 className="fleet__title" id="fleet-title">
-            {site.title}
+            {copy.fleetIntro.title}
           </h1>
-          <p className="fleet__lede">{site.lede}</p>
+          <p className="fleet__lede">{copy.fleetIntro.lede}</p>
         </div>
       </header>
 
       <ul className="perks wrap" aria-label="Why rent with us">
-        {site.perks.map((p) => (
+        {copy.perks.map((p) => (
           <li key={p.title} className="perk">
             <span className="perk__icon" aria-hidden="true">
               <Icon name={p.icon} size={20} />
@@ -61,9 +63,10 @@ export function Fleet() {
 
       <ul className="fleet__grid wrap">
         {list.map((v, i) => (
-          <Card key={v.id} v={v} priority={i < 2} />
+          <Card key={v.id} v={v} priority={i < 2} onGallery={setGallery} />
         ))}
       </ul>
+      <GalleryDialog vehicle={gallery} onClose={() => setGallery(null)} />
     </section>
   )
 }
@@ -77,11 +80,25 @@ function Pill({ on, count, onClick, children }: { on: boolean; count: number; on
   )
 }
 
-function Card({ v, priority }: { v: Vehicle; priority: boolean }) {
+function Card({ v, priority, onGallery }: { v: Vehicle; priority: boolean; onGallery: (v: Vehicle) => void }) {
   return (
     <li className="vcard">
       <div className="vcard__media">
-        <VehiclePhoto id={v.photo} className="vcard__photo" sizes="(min-width: 1200px) 300px, (min-width: 700px) 46vw, 92vw" priority={priority} />
+        <button type="button" className="vcard__photo" onClick={() => onGallery(v)} aria-label={`View ${v.gallery.length} photos of ${v.name}`}>
+          <img
+            src={v.image}
+            alt=""
+            width={1280}
+            height={960}
+            loading={priority ? 'eager' : 'lazy'}
+            decoding="async"
+            fetchPriority={priority ? 'high' : 'auto'}
+          />
+          <span className="vcard__count">
+            <Icon name="camera" size={15} />
+            {v.gallery.length} photos
+          </span>
+        </button>
         <span className="vcard__make">{makes[v.make]}</span>
       </div>
       <div className="vcard__body">
@@ -97,17 +114,20 @@ function Card({ v, priority }: { v: Vehicle; priority: boolean }) {
           ))}
         </ul>
         <ul className="vcard__specs" aria-label="Specifications">
-          {v.specs.map((s) => (
-            <li key={s.icon}>
-              <Icon name={s.icon} size={16} />
-              {s.label}
-            </li>
-          ))}
+          <li>
+            <Icon name="seat" size={16} />
+            {v.seats}
+          </li>
+          <li>
+            <Icon name="axle" size={16} />
+            {v.drive}
+          </li>
+          <li>
+            <Icon name="gearbox" size={16} />
+            {v.transmission}
+          </li>
         </ul>
-        <a className="btn btn--gold vcard__reserve" href={bookingHref(v)} {...bookingTarget()} aria-label={`Reserve now: ${v.name}`}>
-          Reserve now
-          <Icon name="arrowRight" size={16} />
-        </a>
+        <Reserve v={v} />
       </div>
     </li>
   )

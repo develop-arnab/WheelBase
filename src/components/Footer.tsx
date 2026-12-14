@@ -1,46 +1,45 @@
-import { bookingHref, bookingTarget, site } from '../config/site'
+import { bookingHref, bookingTarget, copy, tel } from '../config/site'
 import { fleet } from '../data/fleet'
-import { bases } from '../data/places'
 import { Logo } from './Header'
 import { Icon } from './Icon'
 import './Footer.css'
 
-/* Footer, as in the reference: the brand and contact, the fleet, the pick-up points. */
+/* Footer, as in the reference: the brand and contact, the fleet, the add-ons. */
 export function Footer() {
-  const { phone, email } = site.contact
+  const b = copy.business
   const names = [...new Set(fleet.map((v) => v.name))]
   return (
     <footer className="footer" id="contact">
       <div className="wrap footer__grid">
         <div className="footer__brand">
           <Logo variant="badge-island" />
-          <p>{site.about}</p>
+          <p>{b.about}</p>
           <ul className="footer__contact">
-            {phone && (
+            {b.phone && (
               <li>
-                <a href={`tel:${phone.replace(/[^+\d]/g, '')}`}>
+                <a href={tel(b.phone)}>
                   <Icon name="phone" size={16} />
-                  {phone}
+                  {b.phone}
                 </a>
               </li>
             )}
-            {email && (
+            {b.email && (
               <li>
-                <a href={`mailto:${email}`}>
+                <a href={`mailto:${b.email}`}>
                   <Icon name="mail" size={16} />
-                  {email}
+                  {b.email}
                 </a>
               </li>
             )}
             <li>
               <span>
                 <Icon name="pin" size={16} />
-                {site.region}
+                {b.location}
               </span>
             </li>
           </ul>
           <a className="btn btn--gold" href={bookingHref()} {...bookingTarget()}>
-            Book now
+            {copy.buttons.book}
           </a>
         </div>
         <nav aria-labelledby="footer-fleet">
@@ -55,20 +54,24 @@ export function Footer() {
             ))}
           </ul>
         </nav>
-        <div>
-          <h2 className="footer__h">Locations</h2>
+        <nav aria-labelledby="footer-addons">
+          <h2 className="footer__h" id="footer-addons">
+            {copy.addons.title}
+          </h2>
           <ul>
-            {bases.map((b) => (
-              <li key={b}>{b}</li>
+            {copy.addons.items.map((a) => (
+              <li key={a.title}>
+                <a href="#addons">{a.title}</a>
+              </li>
             ))}
           </ul>
-        </div>
+        </nav>
       </div>
       <div className="wrap footer__base">
         <p>
-          © {new Date().getFullYear()} {site.legalName}. All rights reserved.
+          © {new Date().getFullYear()} {b.legalName}. All rights reserved.
         </p>
-        <p>Premium 4x4 rentals for Boston, Cape Cod and the Islands.</p>
+        <p>{b.tagline}</p>
       </div>
     </footer>
   )

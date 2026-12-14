@@ -1,7 +1,7 @@
 import { Fleet } from './components/Fleet'
 import { Footer } from './components/Footer'
 import { Header } from './components/Header'
-import { BookBand, HowItWorks, Locations } from './components/Sections'
+import { AddOns, BookBand, HowItWorks } from './components/Sections'
 
 export function App() {
   return (
@@ -12,7 +12,7 @@ export function App() {
       <Header />
       <main id="top">
         <Fleet />
-        <Locations />
+        <AddOns />
         <HowItWorks />
         <BookBand />
       </main>

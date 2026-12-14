@@ -1,0 +1,171 @@
+# Decap CMS: the content manager at /admin/. It edits src/content/site.json in
+# GitHub; each save is a commit, and Amplify rebuilds the site (a few minutes).
+# Setup and login options: docs/CMS.md.
+
+backend:
+  name: github
+  repo: develop-arnab/WheelBase
+  branch: main
+  # The login service (see docs/CMS.md). Uncomment and fill in once it exists:
+  # base_url: https://your-auth-service.example.com
+  # auth_endpoint: auth
+  commit_messages:
+    update: 'Content: update {{slug}}'
+
+# `npx decap-server` + `npm run dev` lets you try the editor locally without a login
+local_backend: true
+
+site_url: https://main.d1uqob4hr5lwf1.amplifyapp.com
+display_url: https://main.d1uqob4hr5lwf1.amplifyapp.com
+# photos the editor uploads land here (and are served from /photos)
+media_folder: public/photos/uploads
+public_folder: /photos/uploads
+publish_mode: simple
+
+collections:
+  - name: content
+    label: Website
+    editor: { preview: false }
+    files:
+      - name: site
+        label: Page content
+        file: src/content/site.json
+        format: json
+        fields:
+          - label: Business
+            name: business
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Business name, name: name, widget: string }
+              - { label: Legal name, name: legalName, widget: string }
+              - { label: Location, name: location, widget: string }
+              - { label: Phone, name: phone, widget: string, required: false, hint: 'Shown in the header and footer once filled in' }
+              - { label: Email, name: email, widget: string, required: false, hint: 'Shown in the footer once filled in' }
+              - { label: About (footer), name: about, widget: text }
+              - { label: Tagline (bottom of footer), name: tagline, widget: string }
+
+          - label: Button labels
+            name: buttons
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Book button, name: book, widget: string }
+              - { label: Reserve button (on each vehicle), name: reserve, widget: string }
+
+          - label: Booking button colours
+            name: bookingColors
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Button colour, name: buttonColor, widget: color }
+              - { label: Button text colour, name: buttonTextColor, widget: color }
+
+          - label: Fleet title
+            name: fleetIntro
+            widget: object
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Line under the title, name: lede, widget: text }
+
+          - label: Photos on the page
+            name: images
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Title band photo (top of the page, shown pale), name: banner, widget: image, choose_url: false }
+              - { label: Add-ons photo, name: addons, widget: image, choose_url: false }
+              - { label: Add-ons photo description (for screen readers), name: addonsAlt, widget: string }
+              - { label: Closing band photo (bottom of the page), name: closing, widget: image, choose_url: false }
+
+          - label: Strip under the title
+            name: perks
+            widget: list
+            label_singular: item
+            summary: '{{fields.title}}'
+            fields: &items
+              - label: Icon
+                name: icon
+                widget: select
+                options:
+                  - { label: Map pin, value: pin }
+                  - { label: Delivery truck, value: truck }
+                  - { label: Star, value: star }
+                  - { label: Calendar, value: calendar }
+                  - { label: Shield, value: shield }
+                  - { label: Wi-Fi, value: wifi }
+                  - { label: Child, value: child }
+                  - { label: Beach umbrella, value: umbrella }
+              - { label: Title, name: title, widget: string }
+              - { label: Text, name: body, widget: text }
+
+          - label: Vehicles
+            name: vehicles
+            widget: list
+            label_singular: vehicle
+            summary: '{{fields.name}}'
+            fields:
+              - { label: ID (used in booking links; letters, numbers and dashes), name: id, widget: string, pattern: ['^[a-z0-9-]+$', 'Lowercase letters, numbers and dashes only'] }
+              - label: Make (for the filters)
+                name: make
+                widget: select
+                options:
+                  - { label: Jeep, value: jeep }
+                  - { label: INEOS, value: ineos }
+                  - { label: Land Rover, value: land-rover }
+              - { label: Name, name: name, widget: string }
+              - { label: Line under the name, name: kind, widget: string }
+              - { label: Description, name: blurb, widget: text }
+              - { label: Seats, name: seats, widget: string }
+              - { label: Drive, name: drive, widget: string }
+              - { label: Transmission, name: transmission, widget: string }
+              - { label: Highlights, name: highlights, widget: list, field: { label: Highlight, name: highlight, widget: string } }
+              - label: Cover photo (shown on the vehicle's card)
+                name: image
+                widget: image
+                choose_url: false
+                hint: 'Landscape (4:3) works best. Resize to about 1600 pixels wide before uploading.'
+              - label: Photos in the gallery (the cover can be one of them)
+                name: gallery
+                widget: list
+                label_singular: photo
+                summary: '{{fields.photo}}'
+                field: { label: Photo, name: photo, widget: image, choose_url: false }
+              - label: Booking code (from the booking company, Valara)
+                name: bookingCode
+                widget: text
+                required: false
+                hint: 'Paste the script and the data-valara-url line they sent for this vehicle. Works only on compasspointerentals.com and dwptllc.com. Leave empty to use the link below.'
+              - { label: Booking link for this vehicle (used only when there is no booking code), name: bookingUrl, widget: string, required: false }
+
+          - label: Add-ons
+            name: addons
+            widget: object
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Line under the title, name: lede, widget: text }
+              - { label: Add-ons, name: items, widget: list, label_singular: add-on, summary: '{{fields.title}}', fields: *items }
+              - { label: Note under the list, name: note, widget: text, required: false }
+
+          - label: How it works
+            name: how
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Line under the title, name: lede, widget: text }
+              - label: Steps
+                name: steps
+                widget: list
+                summary: '{{fields.title}}'
+                fields:
+                  - { label: Title, name: title, widget: string }
+                  - { label: Text, name: body, widget: text }
+
+          - label: Closing band
+            name: closing
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Title, name: title, widget: string }
+              - { label: Line under the title, name: lede, widget: text }

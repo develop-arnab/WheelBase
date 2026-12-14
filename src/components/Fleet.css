@@ -196,7 +196,13 @@
   box-shadow: 0 1px 3px rgba(14, 25, 79, 0.15);
 }
 .vcard__photo {
+  position: relative;
   display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
   overflow: hidden; /* keeps a zoomed photo inside its frame */
   aspect-ratio: 4 / 3;
   background: var(--soft);
@@ -329,5 +335,140 @@
   }
   .pills::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/* the photo count on each card: tells people the photo opens a gallery */
+.vcard__count {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(14, 25, 79, 0.82);
+}
+
+/* the script is added beside the link; it must not affect the layout */
+.reserve {
+  display: contents;
+}
+
+/* ---------- Pop-up: photo gallery ---------- */
+.modal {
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-card, 10px);
+  color: var(--ink);
+  background: var(--card);
+  overflow: hidden;
+}
+.modal::backdrop {
+  background: rgba(14, 25, 79, 0.72);
+}
+.modal--gallery {
+  width: min(1100px, calc(100vw - 1.5rem));
+  max-height: calc(100dvh - 1.5rem);
+}
+.gal {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  height: 100%;
+}
+.gal__bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.7rem 0.8rem 0.7rem 1.1rem;
+  border-bottom: 1px solid var(--line);
+}
+.gal__title {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.gal__title span {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--ink-3);
+}
+.gal__close {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--card);
+  cursor: pointer;
+}
+.gal__stage {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  min-height: 0;
+  background: var(--soft);
+}
+.gal__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100dvh - 8rem);
+  object-fit: contain;
+  border-radius: 6px;
+}
+.gal__nav {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--card);
+  cursor: pointer;
+}
+.gal__preload {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+@media (max-width: 699px) {
+  .gal__stage {
+    grid-template-columns: minmax(0, 1fr);
+    position: relative;
+  }
+  .gal__nav {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    margin-top: -1.375rem;
+    background: rgba(255, 255, 255, 0.92);
+  }
+  .gal__nav:first-child {
+    left: 1rem;
+  }
+  .gal__nav:last-child {
+    right: 1rem;
   }
 }
