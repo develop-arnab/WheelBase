@@ -261,6 +261,23 @@
   }
 }
 
+/* ---------- Booking window: fades in like the gallery ---------- */
+.bookwin {
+  animation: fade-in var(--t) var(--ease);
+}
+.bookwin__box {
+  animation: modal-in var(--t) var(--ease);
+}
+.bookwin__close {
+  transition:
+    background-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+.bookwin__close:hover {
+  color: #fff;
+  background: var(--ink);
+}
+
 /* ---------- Less motion when the visitor's device asks for it ---------- */
 @media (prefers-reduced-motion: reduce) {
   *,

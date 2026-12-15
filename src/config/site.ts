@@ -38,17 +38,24 @@ export const site = {
 } as const
 
 /*
-  Per-vehicle booking code. The booking company (Valara) sends, for each
-  vehicle, a <script> and a data-valara-url address. The editor pastes both
-  into the vehicle's "Booking code" field. Only the two Valara addresses are
-  taken out of what is pasted; the page builds the link and the script tag
-  itself, so nothing else in the pasted text can run. The script only works
-  on the client's own domains (compasspointerentals.com, dwptllc.com).
+  Per-vehicle booking (Valara). For each vehicle Valara sent a <script> and a
+  data-valara-url address; the editor pastes both into the vehicle's
+  "Booking code" field.
 
-  The script's button colours are replaced with the site's (business.bookingColors
-  in site.json); the signature part of the address is left exactly as sent.
+  We do not load Valara's script. It waits for the page's DOMContentLoaded
+  event, which has already passed by the time React draws the buttons, so it
+  would never start; and each copy binds every data-valara-url button with its
+  own signature, so four copies would open four windows. Instead the page does
+  what that script does (read Dec 15 2026): on click it opens the booking
+  address in a full-window frame with ?sig=<that vehicle's signature>&color=
+  &text_color=&ref=<this page>, and answers Valara's handshake. Valara checks
+  the site's address inside the frame, so it only works on
+  compasspointerentals.com and dwptllc.com.
+
+  color / text_color colour the buttons inside Valara's booking window
+  (business.bookingColors in site.json; Valara's default is #2999a1 / #FFFFFF).
 */
-export type BookingCode = { script: string; url: string }
+export type BookingCode = { url: string; sig: string }
 
 export function bookingCode(code?: string): BookingCode | null {
   if (!code) return null
@@ -56,12 +63,18 @@ export function bookingCode(code?: string): BookingCode | null {
   const script = text.match(/https:\/\/api\.valara\.io\/[^"'\s<>]+/)?.[0]
   const url = text.match(/https:\/\/app\.valara\.io\/[^"'\s<>]+/)?.[0]
   if (!script || !url) return null
-  const { buttonColor, buttonTextColor } = copy.bookingColors
-  const hex = (c: string) => encodeURIComponent(c.startsWith('#') ? c : `#${c}`)
-  const recolored = script
-    .replace(/([?&]button_color=)[^&]*/, `$1${hex(buttonColor)}`)
-    .replace(/([?&]button_text_color=)[^&]*/, `$1${hex(buttonTextColor)}`)
-  return { script: recolored, url }
+  const sig = new URL(script).searchParams.get('sig')
+  return sig ? { url, sig } : null
+}
+
+/** The address of the booking window for one vehicle, as Valara's script builds it. */
+export function bookingFrameSrc(code: BookingCode) {
+  const u = new URL(code.url)
+  u.searchParams.set('sig', code.sig)
+  u.searchParams.set('color', copy.bookingColors.buttonColor)
+  u.searchParams.set('text_color', copy.bookingColors.buttonTextColor)
+  u.searchParams.set('ref', window.location.href)
+  return u.toString()
 }
 
 const anyBookingCode = () => copy.vehicles.some((v) => bookingCode(v.bookingCode))

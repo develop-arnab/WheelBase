@@ -37,20 +37,28 @@ Tap a card's photo to open that vehicle's gallery.
 
 ## Booking (Valara)
 
-The booking company (Valara) sent, for each vehicle, a `<script>` and a `data-valara-url`
-address (Dec 14 2026). They are in each vehicle's "Booking code" field in `src/content/site.json`
-(editable in the content manager). `src/components/Reserve.tsx` builds the "Reserve now" link
-from them and adds that vehicle's script beside it, as Valara expects. If the script cannot run,
-the link goes to the contact section (Valara's own address shows "Product Not Found" when opened directly). "Book now" scrolls to the fleet.
+Valara sent, for each vehicle, a `<script>` and a `data-valara-url` address (Dec 14 2026). They
+are in each vehicle's "Booking code" field in `src/content/site.json` (editable in the content
+manager).
 
-- The scripts only work on **compasspointerentals.com** and **dwptllc.com**. On the Amplify
-  address or localhost the pop-up will not appear; "Reserve now" just scrolls to the contact section.
-- The button colours in the script (`button_color`, `button_text_color`) are replaced by the
-  site's gold `#c9a86a` and navy `#0e194f` (`bookingColors` in `site.json`). The `sig` part of the
-  address is untouched. If Valara rejects the changed colours, set `bookingColors` back to
-  `#2999a1` / `#FFFFFF` (their default) or ask them to sign new colours.
+We do **not** load Valara's script (read on Dec 15 2026): it starts on the page's
+`DOMContentLoaded` event, which has passed before React draws the buttons, so it would never run;
+and each copy binds every booking button with its own signature, so four copies would open four
+windows. `src/components/Reserve.tsx` does what the script does instead: "Reserve now" opens
+`data-valara-url?sig=<that vehicle's sig>&color=&text_color=&ref=<page>` in a window over the
+page (90% of the screen on computers, full screen on phones), answers Valara's
+`valara:parent_hello` / `valara:parent_ack` handshake, and closes on Valara's `close-iframe`
+message, a click outside, Esc or the close button.
+
+- Valara checks the site's address inside its window, so bookings only work on
+  **compasspointerentals.com** and **dwptllc.com**. On the Amplify address the window opens but
+  Valara will refuse it.
+- `bookingColors` in `site.json` colour the buttons inside Valara's window (sent as `color` and
+  `text_color`). Ours: gold `#c9a86a`, navy `#0e194f`. Valara's default: `#2999a1` / `#FFFFFF`.
+- If Valara changes its script, compare it with Reserve.tsx (the script's address is in each
+  booking code).
 - A vehicle with no booking code uses its `bookingUrl`, then `VITE_BOOKING_URL`, then the contact
-  details.
+  details. "Book now" scrolls to the fleet.
 
 ## Where things are
 
@@ -62,7 +70,7 @@ public/admin/               the content manager (Decap CMS) and its config
 public/photos/              the client's photos (resized)
 src/components/Fleet.tsx    title band, perks, filters and the vehicle cards
 src/components/Dialogs.tsx  photo gallery pop-up
-src/components/Reserve.tsx  the Reserve now link and the Valara script
+src/components/Reserve.tsx  Reserve now and the Valara booking window
 src/components/Sections.tsx Add-ons, How it works, the closing band
 src/components/Header.tsx   header and phone menu
 src/components/Footer.tsx   footer (contact details appear once filled in)

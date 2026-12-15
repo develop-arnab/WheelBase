@@ -354,11 +354,6 @@
   background: rgba(14, 25, 79, 0.82);
 }
 
-/* the script is added beside the link; it must not affect the layout */
-.reserve {
-  display: contents;
-}
-
 /* ---------- Pop-up: photo gallery ---------- */
 .modal {
   padding: 0;

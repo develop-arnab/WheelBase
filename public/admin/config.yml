@@ -53,7 +53,7 @@ collections:
               - { label: Book button, name: book, widget: string }
               - { label: Reserve button (on each vehicle), name: reserve, widget: string }
 
-          - label: Booking button colours
+          - label: Colours of the buttons inside the booking window
             name: bookingColors
             widget: object
             collapsed: true
