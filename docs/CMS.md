@@ -14,31 +14,39 @@ to `src/content/site.json` on `main` in GitHub, and Amplify rebuilds and publish
 its own, usually within a few minutes. No developer is needed.
 
 Photos can be changed too: each vehicle has a cover photo and a gallery, and the page has three
-background photos. Uploads go to `public/photos/uploads/`. Tell the client to resize photos to
-about 1600 pixels wide first (phone originals are 5-8 MB and slow the site). Each vehicle also has
+background photos. Uploads go to `public/photos/uploads/` at full size. The client does not need
+to resize anything: every build runs `tools/optimize-uploads.mjs`, which makes a web-sized WebP
+copy (at most 1280 px wide, turned the right way up) in `public/photos/uploads/web/` and points
+the page at it. A file it cannot read (an iPhone HEIC, for instance) is used as uploaded and
+listed as a warning in the build log. iPhones normally send JPEG when uploading from a browser. Each vehicle also has
 a "Booking code" field for the script and `data-valara-url` line from Valara (paste them as sent).
 
 What it cannot do (on purpose): change the layout.
 
-## The one step left: logging in
+## The one step left: logging in (DecapBridge, Google login)
 
-Decap's GitHub backend needs a small login service, because GitHub requires a secret that cannot
-live in the browser. Pick one:
+The editor needs a login service, because GitHub requires a secret that cannot live in the
+browser. We use **DecapBridge** (decapbridge.com): the client signs in with his Google account and
+does not need a GitHub account.
 
-1. **DecapBridge** (decapbridge.com), recommended for the client. A hosted login: editors sign in
-   with email or Google and do not need a GitHub account. You connect it to the repo once, then
-   invite the client by email. Put the `base_url` and `auth_endpoint` it gives you in
-   `public/admin/config.yml`.
-2. **Your own login service on AWS**, e.g. a Lambda and API Gateway OAuth handler (there are
-   open-source ones such as `decapcms-lambda-oauth2-backend`). Create a GitHub OAuth app whose
-   callback points at the service, deploy it, and put its URL in `base_url`. Every editor then
-   needs a GitHub account with push access to the repo.
+1. Sign up at DecapBridge and add a site: Git provider GitHub, repo `develop-arnab/WheelBase`,
+   a GitHub fine-grained access token for that one repo with read and write access to
+   *Contents*, login URL `https://<live domain>/admin/index.html`, auth type **PKCE** (this is
+   what enables "Log in with Google").
+2. Click "Create site". DecapBridge shows a `config.yml`; copy only its `backend` lines
+   (`base_url`, `auth_endpoint`, `auth_type`, `app_id` and the like) into the `backend:` block of
+   `public/admin/config.yml`. Keep everything else in our file.
+3. Push. Open `/admin/`, log in, then invite the client by email from "Manage collaborators".
+4. Check DecapBridge's current plans before you sign up; its docs do not list prices.
 
-Until one of these is set up, the editor opens but cannot log in on the live site.
+When the site moves to the client's domain, update the login URL in DecapBridge and `site_url`
+in `config.yml`. A self-hosted alternative is an AWS Lambda/API Gateway OAuth handler, but then
+every editor needs a GitHub account with push access.
 
 ## Trying it locally (no login needed)
 
 ```bash
+npm install             # once; the build uses sharp to resize photos
 npx decap-server        # in one terminal: lets the editor write to your local files
 npm run dev             # in another
 # open http://localhost:5173/admin/

@@ -91,4 +91,8 @@ export function bookingHref(vehicle?: { id: string; bookingUrl?: string }) {
 
 export const bookingTarget = () => (site.booking.newTab && site.booking.url ? { target: '_blank', rel: 'noopener' } : {})
 
-export const tel = (p: string) => `tel:${p.replace(/[^+\d]/g, '')}`
+/** A phone link; a 10-digit number gets +1 (US) so it dials from abroad too. */
+export const tel = (p: string) => {
+  const n = p.replace(/[^+\d]/g, '')
+  return `tel:${/^\d{10}$/.test(n) ? `+1${n}` : n}`
+}

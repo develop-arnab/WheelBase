@@ -76,4 +76,5 @@ src/components/Header.tsx   header and phone menu
 src/components/Footer.tsx   footer (contact details appear once filled in)
 src/styles/tokens.css       colours, fonts, sizes
 tools/photos.py             resizes the client's originals into public/photos/
+tools/optimize-uploads.mjs  runs before each build: web-sized copies of photos uploaded in /admin/
 ```

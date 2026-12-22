@@ -6,9 +6,9 @@ backend:
   name: github
   repo: develop-arnab/WheelBase
   branch: main
-  # The login service (see docs/CMS.md). Uncomment and fill in once it exists:
-  # base_url: https://your-auth-service.example.com
-  # auth_endpoint: auth
+  # Login: DecapBridge (see docs/CMS.md). When you create the site in DecapBridge it
+  # shows a config.yml; copy only its extra backend lines (base_url, auth_endpoint,
+  # auth_type, app_id and so on) in here, below this comment. Keep the rest of this file.
   commit_messages:
     update: 'Content: update {{slug}}'
 
@@ -40,8 +40,8 @@ collections:
               - { label: Business name, name: name, widget: string }
               - { label: Legal name, name: legalName, widget: string }
               - { label: Location, name: location, widget: string }
-              - { label: Phone, name: phone, widget: string, required: false, hint: 'Shown in the header and footer once filled in' }
-              - { label: Email, name: email, widget: string, required: false, hint: 'Shown in the footer once filled in' }
+              - { label: Phone, name: phone, widget: string, required: false, hint: 'Shown in the header and footer' }
+              - { label: Email, name: email, widget: string, required: false, hint: 'Shown in the footer' }
               - { label: About (footer), name: about, widget: text }
               - { label: Tagline (bottom of footer), name: tagline, widget: string }
 
@@ -124,7 +124,7 @@ collections:
                 name: image
                 widget: image
                 choose_url: false
-                hint: 'Landscape (4:3) works best. Resize to about 1600 pixels wide before uploading.'
+                hint: 'Landscape photos work best. Upload straight from your phone or camera: the site resizes them when it publishes.'
               - label: Photos in the gallery (the cover can be one of them)
                 name: gallery
                 widget: list
