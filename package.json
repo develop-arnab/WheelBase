@@ -9,7 +9,8 @@
     "build": "node tools/optimize-uploads.mjs && tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "photos": "node tools/optimize-uploads.mjs"
+    "photos": "node tools/optimize-uploads.mjs",
+    "seed": "node tools/seed-s3.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

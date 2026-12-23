@@ -47,6 +47,7 @@
   }
 
   /* ---------- Home ---------- */
+  let updateNote = 'After you publish a change, the website takes a few minutes to update.'
   const home = $('#home')
   const small = window.matchMedia('(max-width: 800px)')
   let homeSize = small.matches ? 'phone' : 'computer'
@@ -69,7 +70,7 @@
         </div>
         <div class="site-frame" data-size="${homeSize}"><iframe src="/?cms=home" title="Your website: click a part to edit it"></iframe></div>
       </section>
-      <p class="home__note">After you publish a change, the website takes a few minutes to update.</p>`
+      <p class="home__note">${updateNote}</p>`
     const box = home.querySelector('.site-frame')
     const pick = (size) => {
       homeSize = box.dataset.size = size
@@ -218,7 +219,25 @@
     for (const k in b) a[k] = b[k] && typeof b[k] === 'object' ? merge({ ...a[k] }, b[k]) : b[k]
     return a
   }
-  CMS.registerLocale('en', merge({ ...CMS.getLocale('en') }, words))
+
+  /* ---------- Start Decap: S3 when public/aws.json has addresses, else config.yml ---------- */
+  async function start() {
+    const aws = await fetch('/aws.json', { cache: 'no-cache' })
+      .then((r) => r.json())
+      .catch(() => ({}))
+    if (aws.apiUrl && aws.contentUrl) {
+      const contentUrl = aws.contentUrl.replace(/\/+$/, '')
+      updateNote = 'After you publish a change, refresh the website to see it.'
+      words.ui.toast.entrySaved = words.ui.toast.entryPublished = 'Published. Refresh the website to see it.'
+      CMS.registerLocale('en', merge({ ...CMS.getLocale('en') }, words))
+      CMS.registerBackend('s3', window.createS3Backend({ apiUrl: aws.apiUrl, contentUrl }))
+      CMS.init({ config: { backend: { name: 's3' }, local_backend: false } })
+    } else {
+      CMS.registerLocale('en', merge({ ...CMS.getLocale('en') }, words))
+      CMS.init()
+    }
+  }
 
   route()
+  start()
 })()

@@ -35,7 +35,11 @@
       // show vehicles as photo cards, not a plain list
       try { localStorage.setItem('decap-cms.entries.viewStyle', 'VIEW_STYLE_GRID') } catch {}
     </script>
+    <script>
+      window.CMS_MANUAL_INIT = true // admin.js starts Decap
+    </script>
     <script src="https://unpkg.com/decap-cms@3.20.0/dist/decap-cms.js"></script>
+    <script src="/admin/s3-backend.js"></script>
     <script src="/admin/admin.js"></script>
   </body>
 </html>

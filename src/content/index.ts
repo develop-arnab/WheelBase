@@ -20,8 +20,17 @@ const found = import.meta.glob('./*/*.json', { eager: true, import: 'default' })
 /** 'vehicles/land-rover-defender-130' -> what is in that file */
 const files: Record<string, unknown> = Object.fromEntries(Object.entries(found).map(([path, data]) => [path.slice(2, -5), data]))
 
+/* where the photos are when the content comes from S3; empty: on this site */
+let photoBase = ''
+const placed = (value: unknown): unknown => {
+  if (typeof value === 'string') return value.startsWith('/photos/') ? photoBase + value : value
+  if (Array.isArray(value)) return value.map(placed)
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, placed(v)]))
+  return value
+}
+
 function gather() {
-  const get = <T,>(path: string) => files[path] as T
+  const get = <T,>(path: string) => placed(files[path]) as T
   const top = get<Top>('sections/top')
   const addons = get<AddOns>('sections/addons')
   const closing = get<Closing>('sections/closing')
@@ -56,7 +65,33 @@ export const copy = gather()
 /** Preview in the content manager only: show unsaved content in place of one file's. */
 export function setContent(path: string, data: unknown) {
   files[path] = data
+  refresh()
+}
+
+function refresh() {
   const next = gather()
   copy.vehicles.splice(0, copy.vehicles.length, ...next.vehicles) // data/fleet.ts holds this same list
   Object.assign(copy, next, { vehicles: copy.vehicles })
+}
+
+/**
+ * The published content in S3 (public/aws.json says where), read before the page
+ * is drawn. Without it, or if it cannot be read, the copy built into the site shows.
+ */
+export async function loadContent() {
+  try {
+    const { contentUrl } = (await (await fetch('/aws.json', { cache: 'no-cache' })).json()) as { contentUrl?: string }
+    if (!contentUrl) return
+    const base = contentUrl.replace(/\/+$/, '')
+    const response = await fetch(`${base}/content.json`, { cache: 'no-cache', signal: AbortSignal.timeout(5000) })
+    if (!response.ok) throw new Error(`content.json: ${response.status}`)
+    const live = (await response.json()) as Record<string, unknown>
+    // a vehicle deleted in the editor must not come back from the built-in copy
+    for (const path of Object.keys(files)) if (path.startsWith('vehicles/')) delete files[path]
+    Object.assign(files, live)
+    photoBase = base
+    refresh()
+  } catch (error) {
+    console.warn('Showing the built-in content:', error)
+  }
 }

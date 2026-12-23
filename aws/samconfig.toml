@@ -1,0 +1,9 @@
+version = 0.1
+
+[default.deploy.parameters]
+profile = "default"
+region = "us-east-1"
+stack_name = "compass-cms"
+resolve_s3 = true
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = true

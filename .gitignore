@@ -5,3 +5,4 @@ dist
 *.log
 *.tsbuildinfo
 _to_delete/
+.aws-sam/
