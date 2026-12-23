@@ -5,7 +5,7 @@ import './Sections.css'
 /*
   The sections below the fleet: what the reference page does not have.
   No entrance animations (the client asked for none); all words from
-  src/content/site.json.
+  src/content/sections/.
 */
 
 /*
@@ -15,7 +15,7 @@ import './Sections.css'
 export function AddOns() {
   const a = copy.addons
   return (
-    <section className="sect sect--soft" id="addons" aria-labelledby="addons-title">
+    <section className="sect sect--soft" id="addons" data-edit="sections/addons" data-edit-label="Add-ons" aria-labelledby="addons-title">
       <div className="wrap addons">
         <div className="addons__photo">
           <img src={copy.images.addons} alt={copy.images.addonsAlt} width={1280} height={960} loading="lazy" decoding="async" />
@@ -49,7 +49,7 @@ export function AddOns() {
 export function HowItWorks() {
   const h = copy.how
   return (
-    <section className="sect" id="how" aria-labelledby="how-title">
+    <section className="sect" id="how" data-edit="sections/how" data-edit-label="How it works" aria-labelledby="how-title">
       <div className="wrap">
         <header className="sect__head">
           <h2 className="sect__title" id="how-title">
@@ -77,7 +77,7 @@ export function HowItWorks() {
 export function BookBand() {
   const { phone, email } = copy.business
   return (
-    <section className="band" aria-labelledby="band-title">
+    <section className="band" data-edit="sections/closing" data-edit-label="Bottom banner" aria-labelledby="band-title">
       <img className="band__bg" src={copy.images.closing} alt="" width={1280} height={960} loading="lazy" decoding="async" />
       <div className="band__inner wrap">
         <h2 className="band__title" id="band-title">

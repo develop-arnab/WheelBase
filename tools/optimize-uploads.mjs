@@ -3,26 +3,25 @@
   content manager land in public/photos/uploads/ at full size (phone photos are
   5-8 MB). This makes a web-sized copy of each one (WebP, at most 1280 px wide,
   turned the right way up) in public/photos/uploads/web/ and points
-  src/content/site.json at the copies, so the client never has to resize
+  the files in src/content/ at the copies, so the client never has to resize
   anything. Photos that are already small WebP files are left alone.
 
   A photo that cannot be read (for example an iPhone HEIC file) keeps its
   original address and is listed as a warning; the build still goes ahead.
 */
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { basename, extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
-const contentFile = join(root, 'src/content/site.json')
+const contentDir = join(root, 'src/content')
 const PREFIX = '/photos/uploads/'
 const WEB = '/photos/uploads/web/'
 const MAX_WIDTH = 1280
 const SMALL = 450 * 1024 // a WebP under this size is already fine
 
-const content = JSON.parse(readFileSync(contentFile, 'utf8'))
 const done = new Map()
 let changed = 0
 
@@ -54,7 +53,7 @@ async function optimize(path) {
       }
     }
   } else if (!existsSync(file)) {
-    console.warn(`photo: ${path} is in site.json but not in public/`)
+    console.warn(`photo: ${path} is used in src/content/ but is not in public/`)
   }
   done.set(path, out)
   return out
@@ -77,10 +76,13 @@ async function visit(v) {
   return walk(v)
 }
 
-await walk(content)
-if (changed) {
-  writeFileSync(contentFile, JSON.stringify(content, null, 2) + '\n')
-  console.log(`photos: ${changed} address(es) in site.json now point at web-sized copies`)
-} else {
-  console.log('photos: nothing to resize')
+let total = 0
+for (const name of readdirSync(contentDir, { recursive: true }).filter((f) => f.endsWith('.json'))) {
+  const file = join(contentDir, name)
+  const content = JSON.parse(readFileSync(file, 'utf8'))
+  changed = 0
+  await walk(content)
+  if (changed) writeFileSync(file, JSON.stringify(content, null, 2) + '\n')
+  total += changed
 }
+console.log(total ? `photos: ${total} address(es) in src/content/ now point at web-sized copies` : 'photos: nothing to resize')

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "admin": "npx -y concurrently -k -n site,editor \"vite --open /admin/\" \"npx -y decap-server\"",
     "build": "node tools/optimize-uploads.mjs && tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",

@@ -1,18 +1,12 @@
 /*
-  Site settings. All the words on the page live in src/content/site.json,
-  which the client edits through the content manager at /admin (see
-  docs/CMS.md). This file only adds what is not copy: navigation and the
+  Site settings. All the words on the page live in src/content/ (one small
+  file per vehicle and per section), which the client edits through the content
+  manager at /admin (see docs/CMS.md). This file only adds what is not copy: navigation and the
   booking link.
 */
-import type { IconName } from '../components/Icon'
-import content from '../content/site.json'
+import { copy } from '../content'
 
-type Item = { icon: IconName; title: string; body: string }
-
-export const copy = content as unknown as Omit<typeof content, 'perks' | 'addons'> & {
-  perks: Item[]
-  addons: Omit<typeof content.addons, 'items'> & { items: Item[] }
-}
+export { copy }
 
 export const site = {
   nav: [
@@ -26,7 +20,7 @@ export const site = {
     and are confirming the new system with the vendor (it may be a widget on
     the Reserve buttons). Put its booking page here (or set VITE_BOOKING_URL).
     "Book now" opens it; each "Reserve now" opens it with ?vehicle=<id> added,
-    unless that vehicle has its own bookingUrl in site.json. Until it is set,
+    unless that vehicle has its own bookingUrl. Until it is set,
     both lead to the contact details.
   */
   booking: {
@@ -53,7 +47,7 @@ export const site = {
   compasspointerentals.com and dwptllc.com.
 
   color / text_color colour the buttons inside Valara's booking window
-  (business.bookingColors in site.json; Valara's default is #2999a1 / #FFFFFF).
+  (src/content/settings/booking.json; Valara's default is #2999a1 / #FFFFFF).
 */
 export type BookingCode = { url: string; sig: string }
 

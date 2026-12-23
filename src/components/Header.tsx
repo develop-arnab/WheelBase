@@ -64,7 +64,7 @@ export function Header() {
   }, [])
 
   return (
-    <header className="header" data-menu={menu || undefined} data-scrolled={scrolled || undefined}>
+    <header className="header" data-edit="settings/business" data-edit-label="Phone and business details" data-menu={menu || undefined} data-scrolled={scrolled || undefined}>
       <div className="header__bar wrap">
         <a className="header__home" href="#top" aria-label={`${copy.business.name}, home`} onClick={() => setMenu(false)}>
           <Logo />

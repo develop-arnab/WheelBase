@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { copy } from '../config/site'
-import { fleet, makes, type Make, type Vehicle } from '../data/fleet'
+import { fleet, type Vehicle } from '../data/fleet'
 import { Icon } from './Icon'
 import { GalleryDialog } from './Dialogs'
 import { Reserve } from './Reserve'
@@ -11,14 +11,14 @@ import './Fleet.css'
   with counts, then one card per vehicle with its photo, a short line about
   it, three specs and Reserve now.
 */
-const MAKES = (Object.keys(makes) as Make[]).filter((m) => fleet.some((v) => v.make === m))
 
 export function Fleet() {
-  const [make, setMake] = useState<Make | null>(null)
+  const makes = [...new Set(fleet.map((v) => v.make).filter(Boolean))]
+  const [make, setMake] = useState<string | null>(null)
   const list = make ? fleet.filter((v) => v.make === make) : fleet
   const [gallery, setGallery] = useState<Vehicle | null>(null)
   const [filtered, setFiltered] = useState(false)
-  const pick = (m: Make | null) => {
+  const pick = (m: string | null) => {
     setMake(m)
     setFiltered(true)
   }
@@ -26,7 +26,7 @@ export function Fleet() {
   return (
     <section className="fleet" id="fleet" aria-labelledby="fleet-title">
       {/* title band: the reference's plain title, set over a pale beach photo */}
-      <header className="fleet__head">
+      <header className="fleet__head" data-edit="sections/top" data-edit-label="Top of the page">
         <img className="fleet__bg" src={copy.images.banner} alt="" width={1280} height={960} fetchPriority="high" />
         <div className="fleet__headtext wrap">
           <h1 className="fleet__title" id="fleet-title">
@@ -36,7 +36,7 @@ export function Fleet() {
         </div>
       </header>
 
-      <ul className="perks wrap" aria-label="Why rent with us">
+      <ul className="perks wrap" aria-label="Why rent with us" data-edit="sections/top" data-edit-label="Highlights">
         {copy.perks.map((p) => (
           <li key={p.title} className="perk">
             <span className="perk__icon" aria-hidden="true">
@@ -55,9 +55,9 @@ export function Fleet() {
           <Pill on={!make} count={fleet.length} onClick={() => pick(null)}>
             All vehicles
           </Pill>
-          {MAKES.map((m) => (
+          {makes.map((m) => (
             <Pill key={m} on={make === m} count={fleet.filter((v) => v.make === m).length} onClick={() => pick(m)}>
-              {makes[m]}
+              {m}
             </Pill>
           ))}
         </div>
@@ -87,11 +87,11 @@ function Pill({ on, count, onClick, children }: { on: boolean; count: number; on
 
 function Card({ v, priority, index, onGallery }: { v: Vehicle; priority: boolean; index: number; onGallery: (v: Vehicle) => void }) {
   return (
-    <li className="vcard" style={{ "--i": index } as CSSProperties}>
+    <li className="vcard" data-edit={`vehicles/${v.id}`} data-edit-label={v.name} style={{ "--i": index } as CSSProperties}>
       <div className="vcard__media">
         <button type="button" className="vcard__photo" onClick={() => onGallery(v)} aria-label={`View ${v.gallery.length} photos of ${v.name}`}>
           <img
-            src={v.image}
+            src={v.image || undefined}
             alt=""
             width={1280}
             height={960}
@@ -101,10 +101,10 @@ function Card({ v, priority, index, onGallery }: { v: Vehicle; priority: boolean
           />
           <span className="vcard__count">
             <Icon name="camera" size={15} />
-            {v.gallery.length} photos
+            {v.gallery.length} {v.gallery.length === 1 ? 'photo' : 'photos'}
           </span>
         </button>
-        <span className="vcard__make">{makes[v.make]}</span>
+        <span className="vcard__make">{v.make}</span>
       </div>
       <div className="vcard__body">
         <h2 className="vcard__name">{v.name}</h2>

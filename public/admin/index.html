@@ -4,10 +4,38 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>Content manager | Compass Pointe Rentals</title>
-    <!-- Decap CMS: edits src/content/site.json in the GitHub repo; Amplify then rebuilds the site. See docs/CMS.md.
-         3.9+ is needed for "Log in with Google" through DecapBridge. -->
-    <script src="https://unpkg.com/decap-cms@^3.9.0/dist/decap-cms.js"></script>
+    <title>Website manager | Compass Pointe Rentals</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/admin/admin.css" />
+    <!-- full path, so the page also works at /admin without the last slash -->
+    <link rel="cms-config-url" type="text/yaml" href="/admin/config.yml" />
   </head>
-  <body></body>
+  <body>
+    <!-- our menu and home page; Decap CMS draws the forms in #nc-root -->
+    <div class="phonebar">
+      <button type="button" id="menu-button" aria-expanded="false" aria-controls="rail">Menu</button>
+      <img src="/brand/compass-pointe-horizontal-white.svg" alt="" width="912" height="370" />
+      <button type="button" id="preview-button" aria-pressed="false">Preview</button>
+    </div>
+    <aside class="rail" id="rail" aria-label="Website manager">
+      <a class="rail__logo" href="#/home"><img src="/brand/compass-pointe-horizontal-white.svg" alt="Compass Pointe Rentals" width="912" height="370" /></a>
+      <nav id="rail-nav"></nav>
+      <a class="rail__site" href="/" target="_blank" rel="noopener">Open website</a>
+    </aside>
+    <main class="home" id="home" hidden></main>
+    <div id="nc-root"></div>
+
+    <!-- Decap CMS edits the files in src/content/ (see docs/CMS.md). The version is
+         fixed because admin.css styles its parts: test the look before raising it.
+         These must stay in <body>: in <head> the page is blank. -->
+    <script>
+      // show vehicles as photo cards, not a plain list
+      try { localStorage.setItem('decap-cms.entries.viewStyle', 'VIEW_STYLE_GRID') } catch {}
+    </script>
+    <script src="https://unpkg.com/decap-cms@3.20.0/dist/decap-cms.js"></script>
+    <script src="/admin/admin.js"></script>
+  </body>
 </html>

@@ -1,0 +1,27 @@
+{
+  "title": "Our fleet",
+  "lede": "Four premium 4x4s, ready for your time on Nantucket.",
+  "photo": "/photos/site/banner.webp",
+  "perks": [
+    {
+      "icon": "pin",
+      "title": "On Nantucket",
+      "body": "All four vehicles are on the island"
+    },
+    {
+      "icon": "truck",
+      "title": "Delivery available",
+      "body": "Location-specific delivery on request"
+    },
+    {
+      "icon": "star",
+      "title": "Add-ons",
+      "body": "Starlink, child seats and beach equipment"
+    },
+    {
+      "icon": "calendar",
+      "title": "Flexible lengths",
+      "body": "Daily, extended and seasonal rentals"
+    }
+  ]
+}

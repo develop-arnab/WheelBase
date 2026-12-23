@@ -1,0 +1,24 @@
+{
+  "title": "Add-ons",
+  "lede": "Make the most of your time on the island. Add any of these when you reserve.",
+  "photo": "/photos/site/addons.webp",
+  "photoAlt": "A blue Jeep Wrangler on the beach in front of a beach umbrella",
+  "items": [
+    {
+      "icon": "wifi",
+      "title": "Starlink",
+      "body": "Satellite internet that comes with you, so you can stay connected at the beach and off the beaten track."
+    },
+    {
+      "icon": "child",
+      "title": "Child seats",
+      "body": "Seats for younger travellers, so there is one less thing to pack for the trip."
+    },
+    {
+      "icon": "umbrella",
+      "title": "Beach equipment",
+      "body": "Everything for a day on the sand, without packing it yourself."
+    }
+  ],
+  "note": "Add-ons are chosen when you reserve. Ask us about anything else you need for your stay."
+}

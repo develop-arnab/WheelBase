@@ -1,0 +1,31 @@
+{
+  "name": "INEOS Grenadier Fieldmaster",
+  "make": "INEOS",
+  "order": 3,
+  "kind": "Purpose-built 4x4",
+  "blurb": "Built from the ground up for going anywhere, with a BMW straight-six and a cabin made for adventure.",
+  "seats": "5 seats",
+  "drive": "4x4",
+  "transmission": "Automatic",
+  "highlights": [
+    "BMW 3.0-litre straight-six",
+    "Permanent four-wheel drive",
+    "Ladder-frame chassis built for rough tracks"
+  ],
+  "image": "/photos/ineos-grenadier-fieldmaster/01.webp",
+  "gallery": [
+    "/photos/ineos-grenadier-fieldmaster/01.webp",
+    "/photos/ineos-grenadier-fieldmaster/02.webp",
+    "/photos/ineos-grenadier-fieldmaster/03.webp",
+    "/photos/ineos-grenadier-fieldmaster/04.webp",
+    "/photos/ineos-grenadier-fieldmaster/05.webp",
+    "/photos/ineos-grenadier-fieldmaster/06.webp",
+    "/photos/ineos-grenadier-fieldmaster/07.webp",
+    "/photos/ineos-grenadier-fieldmaster/08.webp",
+    "/photos/ineos-grenadier-fieldmaster/09.webp",
+    "/photos/ineos-grenadier-fieldmaster/10.webp",
+    "/photos/ineos-grenadier-fieldmaster/11.webp"
+  ],
+  "bookingCode": "<script type=\"text/javascript\" src=\"https://api.valara.io/api/v1/public/iframes/links.js?button_color=%232999a1&button_text_color=%23FFFFFF&sig=L3lFRHEyOUN3Ykpmd0tqVHRSeFdWV2g5VURqSDYraGZQZEhkbHkrcHdmRkRKSGJqWjBocjRRdlRUVjgrSC9MUlN4cE1qVUYvb0pyOFlVZTVKblVJUXJFanczNW16Y1ltaUMveHJpQXZvbFAzcHBlWThXcXJ6MlJxRzRtT1RoUm1CMTRSVlFZaVU1aGhIQ0ZSNGNBRnRsNFA1NlhrMGhlRmRjMGxwMUNtSGJtRWdXQjBSZTZmM1pSbjlhMjdJWGdnd0NnNFJYNXVlS1FiOVVwdHkwWnFuVHRXalArTDZJcEtYb05qSGlzSHFaWjNBUUQvRmRURnRQaDIyNFRuR3FqQXREcVdNSnNvR1hFekZTaE45cUMyUEpaKy8wcFgvb0Uxb1B0MDMrQm4rY3pmSXptRFl4S0hWemtCT1laenRBPT0tLVBERUdWcEhxMlFUQkM5eGMtLUFVNWtwTGhnVm9QdWV6dUU1S0w5NHc9PQ\"></script>\ndata-valara-url=https://app.valara.io/iframe/products/7918fe99-233d-4f70-be49-1762da0f2596",
+  "bookingUrl": ""
+}

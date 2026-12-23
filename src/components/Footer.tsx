@@ -9,7 +9,7 @@ export function Footer() {
   const b = copy.business
   const names = [...new Set(fleet.map((v) => v.name))]
   return (
-    <footer className="footer" id="contact">
+    <footer className="footer" id="contact" data-edit="settings/business" data-edit-label="Business details">
       <div className="wrap footer__grid">
         <div className="footer__brand">
           <Logo variant="badge-island" />

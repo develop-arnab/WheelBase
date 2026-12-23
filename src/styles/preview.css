@@ -1,0 +1,33 @@
+/* Only inside the content manager's preview (see preview.ts). */
+[data-cms] * {
+  cursor: default !important;
+}
+[data-cms='home'] [data-edit],
+[data-cms='home'] [data-edit] * {
+  cursor: pointer !important;
+}
+[data-cms='home'] [data-edit]:not(.header) {
+  position: relative;
+}
+[data-cms='home'] [data-edit]:hover {
+  outline: 3px solid #2b4fd6;
+  outline-offset: -3px;
+}
+[data-cms='home'] [data-edit]:hover::before {
+  content: 'Edit: ' attr(data-edit-label);
+  position: absolute;
+  z-index: 60;
+  top: 10px;
+  left: 10px;
+  padding: 0.45rem 0.8rem;
+  border-radius: 8px;
+  background: #2b4fd6;
+  color: #fff;
+  font: 600 0.875rem/1.2 var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+[data-cms='editor'] .vcard[data-editing] {
+  outline: 3px solid #2b4fd6;
+  outline-offset: 3px;
+}

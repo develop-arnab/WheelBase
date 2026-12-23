@@ -1,0 +1,33 @@
+{
+  "name": "Land Rover Defender 130",
+  "make": "Land Rover",
+  "order": 4,
+  "kind": "Eight-seat luxury 4x4",
+  "blurb": "Room for eight and all the beach gear, with Defender comfort and capability on any road.",
+  "seats": "8 seats",
+  "drive": "4x4",
+  "transmission": "Automatic",
+  "highlights": [
+    "Three rows, eight full-size seats",
+    "Terrain Response for sand, mud and snow",
+    "Electronic air suspension"
+  ],
+  "image": "/photos/land-rover-defender-130/01.webp",
+  "gallery": [
+    "/photos/land-rover-defender-130/01.webp",
+    "/photos/land-rover-defender-130/02.webp",
+    "/photos/land-rover-defender-130/03.webp",
+    "/photos/land-rover-defender-130/04.webp",
+    "/photos/land-rover-defender-130/05.webp",
+    "/photos/land-rover-defender-130/06.webp",
+    "/photos/land-rover-defender-130/07.webp",
+    "/photos/land-rover-defender-130/08.webp",
+    "/photos/land-rover-defender-130/09.webp",
+    "/photos/land-rover-defender-130/10.webp",
+    "/photos/land-rover-defender-130/11.webp",
+    "/photos/land-rover-defender-130/12.webp",
+    "/photos/land-rover-defender-130/13.webp"
+  ],
+  "bookingCode": "<script type=\"text/javascript\" src=\"https://api.valara.io/api/v1/public/iframes/links.js?button_color=%232999a1&button_text_color=%23FFFFFF&sig=VzdqeTd1UC9zNlNiL2dHZ3h2MTI3QnRjSkxweVNIaFUrYTc2UjdQNzNacjI4OTJ0QWZySU45VkgwSEs2cElmVWRBcHI3K3Bvbm9GdHVxN1R3UXdSWCt3dCtHclNSNGJwMlA5c2lzeklzbDV3eXFXbVdMQVkvR3drZFJHVHVHOTNQNHVjZ0RGZWtKbjdUWG5hUUVNNUpzOXdHZ1RxMHZZampBSDN6dnFEMWZXRlVKYXpsdkRBRFdpejhvMzVkWk56b0FxTUFoYkFNTUdWSUpmbHNpVXc0THpDMmlFOHpzOHNmMmhqU2tXZy85eVpXNHNKZHA2b0VkNEFqa3VlRWhzeEd4WjFpeTNMOEsxRUVKaVgrU3NCRW9KcHBnbEdINHB5b00wVEtpcndLd2xRSWU2YldTbnZkYXRMWWdLRGJBPT0tLTJPMFRUczJLaS9BZDlpcUstLU93eW9lZ0xIMndXVVhJNkR2eFRyYUE9PQ\"></script>\ndata-valara-url=https://app.valara.io/iframe/products/2f4a7f52-1611-4fe4-b14f-fd113552acbb",
+  "bookingUrl": ""
+}
